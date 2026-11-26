@@ -1,0 +1,32 @@
+# Entorno: Python 3.10-3.12 (recomendado 3.12)
+# torch/torchaudio: instala segun tu CUDA, ej:
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+torch
+torchaudio
+
+# Inferencia Kokoro
+kokoro>=0.9.2
+misaki[es]
+soundfile>=0.12
+
+# entrenamiento de voz (hidude562/kokoro-finetune)
+transformers
+whisper
+resemblyzer
+librosa
+phonemizer
+
+# entrenamiento de idioma (semidark/kikiri-tts)
+# requiere ademas: uv, espeak-ng y libsndfile1 (apt) y el repo kikiri-tts
+accelerate
+transformers
+librosa
+pyyaml
+tensorboard
+munch
+huggingface_hub
+Cython  # para compilar monotonic_align
+
+# api
+fastapi
+uvicorn
