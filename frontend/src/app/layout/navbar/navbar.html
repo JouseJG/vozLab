@@ -1,0 +1,43 @@
+<header class="navbar">
+  <button class="logo" type="button" (click)="cambiar('crear')">Voz<span>Lab.</span></button>
+
+  <nav class="tabs" role="tablist" aria-label="Navegación principal">
+    <button
+      class="tab"
+      role="tab"
+      type="button"
+      [attr.aria-selected]="vista() === 'crear'"
+      (click)="cambiar('crear')"
+    >
+      Crear
+    </button>
+    <button
+      class="tab"
+      role="tab"
+      type="button"
+      [attr.aria-selected]="vista() === 'audios'"
+      (click)="cambiar('audios')"
+    >
+      Audios
+    </button>
+    <button
+      class="tab"
+      role="tab"
+      type="button"
+      [attr.aria-selected]="vista() === 'modelos'"
+      (click)="cambiar('modelos')"
+    >
+      Modelos
+    </button>
+  </nav>
+
+  <div class="cuenta">
+    <span class="creditos">{{ creditos | number }} <small>créditos</small></span>
+    <button class="mi-cuenta" type="button">
+      Mi cuenta
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,60 @@
+.audios {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 2rem;
+  background: var(--superficie);
+  border: 1px dashed var(--borde);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+.vacio p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cta {
+  padding: 0.6rem 1.4rem;
+  background: var(--rosa-acento);
+  border-radius: 8px;
+  color: var(--fondo);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.cta:hover {
+  background: var(--rosa-claro);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lista li {
+  padding: 1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}

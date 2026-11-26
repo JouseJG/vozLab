@@ -1,0 +1,16 @@
+<section class="audios">
+  <h1>Audios</h1>
+
+  @if (audios.length === 0) {
+    <div class="vacio">
+      <p>Aún no tienes audios generados.</p>
+      <a routerLink="/crear/sintetizar" class="cta">Generar el primero</a>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (audio of audios; track audio.id) {
+        <li>{{ audio.titulo }}</li>
+      }
+    </ul>
+  }
+</section>

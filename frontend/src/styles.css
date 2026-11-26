@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --fondo: #0B0B0F;
+  --superficie: #15151C;
+  --superficie-hover: #20202A;
+  --rosa-acento: #FF4FA3;
+  --rosa-claro: #FF8FC5;
+  --texto: #F5F5F7;
+  --texto-secundario: #A1A1AA;
+  --borde: #2D2D38;
+  --exito: #4ADE80;
+  --error: #FB7185;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--rosa-acento);
+}
+
+button {
+  font-family: inherit;
+}

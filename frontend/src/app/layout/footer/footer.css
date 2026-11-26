@@ -1,0 +1,47 @@
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 2rem;
+  background: var(--fondo);
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+.marca {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.copyright {
+  margin: 0;
+}
+
+.copyright a {
+  color: var(--texto-secundario);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.copyright a:hover {
+  color: var(--rosa-acento);
+}
+
+.enlaces {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.enlaces a {
+  color: var(--texto-secundario);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.enlaces a:hover {
+  color: var(--rosa-acento);
+}

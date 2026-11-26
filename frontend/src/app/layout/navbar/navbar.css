@@ -1,0 +1,103 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  height: 64px;
+  padding: 0 2rem;
+  background: var(--fondo);
+}
+
+.tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+}
+
+.logo {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.logo span {
+  color: var(--rosa-acento);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 1.25rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--texto);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--texto);
+  border-bottom-color: var(--rosa-acento);
+}
+
+.cuenta {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  white-space: nowrap;
+}
+
+.creditos {
+  color: var(--rosa-claro);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.creditos small {
+  color: var(--texto-secundario);
+  font-weight: 400;
+}
+
+.mi-cuenta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mi-cuenta:hover {
+  background: var(--superficie-hover);
+  border-color: var(--rosa-acento);
+}

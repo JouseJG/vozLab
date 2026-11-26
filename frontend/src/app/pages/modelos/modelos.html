@@ -1,0 +1,16 @@
+<section class="modelos">
+  <h1>Modelos</h1>
+
+  @if (modelos.length === 0) {
+    <div class="vacio">
+      <p>No tienes modelos entrenados todavía.</p>
+      <a routerLink="/crear/voz" class="cta">Entrenar una voz</a>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (modelo of modelos; track modelo.id) {
+        <li>{{ modelo.nombre }} · {{ modelo.idioma }} · {{ modelo.estado }}</li>
+      }
+    </ul>
+  }
+</section>
