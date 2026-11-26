@@ -1,4 +1,10 @@
+__pycache__
 .venv
 .env
+
+*.wav
+
+tts-core/kikiri-tts
+tts-core/kokoro-finetune
 
 test*.py
