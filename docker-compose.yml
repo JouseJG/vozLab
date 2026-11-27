@@ -1,0 +1,55 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: vozlab-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks: [vozlab]
+
+  minio:
+    image: minio/minio
+    container_name: vozlab-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"    # API S3
+      - "9001:9001"    # Consola web
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    networks: [vozlab]
+
+  backend:
+    build: ./backend
+    container_name: vozlab-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: vozlab
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: vozlab
+      MINIO_SECURE: "false"
+    depends_on:
+      - mongo
+      - minio
+    volumes:
+      - kokoro_cache:/root/.cache/huggingface
+    networks: [vozlab]
+
+volumes:
+  mongo_data:
+  minio_data:
+  kokoro_cache:
+
+networks:
+  vozlab:
+    driver: bridge
