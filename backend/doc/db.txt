@@ -14,6 +14,7 @@ Table models{
   file_vc_train_index_url varchar
 
   is_public bool
+  status varchar
 
   job_start_time data
   job_end_time data
@@ -34,6 +35,7 @@ Table infers{
   infers_id uudi
   infer_type type 
   infer_propietary uuid
+  status varchar
   file_url varchar
   presigned_url varchar
   job_start_time data
