@@ -27,8 +27,11 @@ from fastapi import APIRouter, HTTPException, Query
 sys.path.insert(0, str(Path(__file__).parent))          # endpoints/
 sys.path.insert(0, str(Path(__file__).parent.parent))   # backend/
 
-from utils.dbManager import DBManager  # noqa: E402
-from utils.minioManager import MinioManager  # noqa: E402
+from slowapi import Limiter
+from .utils.limiter import limiter
+
+from .utils.dbManager import DBManager  # noqa: E402
+from .utils.minioManager import MinioManager  # noqa: E402
 
 router = APIRouter()
 db = DBManager()
@@ -50,6 +53,7 @@ def _public(doc: dict, mask_id: str | None = None) -> dict:
 
 
 @router.get("/inference/{infers_id}")
+@limiter.limit("1000/minute")
 def get_inference(infers_id: str, is_mask: bool = True):
     real_id = db.resolve_id(infers_id, is_mask)
     doc = db.find("infers", {"infers_id": real_id})
@@ -59,6 +63,7 @@ def get_inference(infers_id: str, is_mask: bool = True):
 
 
 @router.get("/inference")
+@limiter.limit("1000/minute")
 def list_inferences(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),

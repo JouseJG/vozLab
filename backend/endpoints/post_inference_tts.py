@@ -35,12 +35,12 @@ from typing import Optional
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-sys.path.insert(0, str(Path(__file__).parent))          # endpoints/
-sys.path.insert(0, str(Path(__file__).parent.parent))   # backend/
+from slowapi import Limiter
+from .utils.limiter import limiter
 
 from infer import synthesize  # noqa: E402
-from utils.dbManager import DBManager  # noqa: E402
-from utils.minioManager import MinioManager  # noqa: E402
+from .utils.dbManager import DBManager  # noqa: E402
+from .utils.minioManager import MinioManager  # noqa: E402
 
 router = APIRouter()
 db = DBManager()
@@ -104,6 +104,7 @@ def _run_synthesis(infers_id: str, req: TTSRequest) -> None:
         })
 
 @router.post("/inference_tts")
+@limiter.limit("10/minute")
 def post_inference_tts(req: TTSRequest):
     infers_id = db.new_id()
     json = {
