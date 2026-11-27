@@ -40,6 +40,21 @@ class DBManager:
         """Busca todos los que coinciden. Devuelve lista."""
         return list(self.col(collection).find(query or {}))
 
+    def count(self, collection: str, query: dict | None = None) -> int:
+        """Numero de documentos que coinciden."""
+        return self.col(collection).count_documents(query or {})
+
+    def find_page(self, collection: str, query: dict | None = None,
+                  sort_by: str = "job_start_time", direction: int = -1,
+                  skip: int = 0, limit: int = 20) -> list[dict]:
+        """Paginacion: pagina de resultados ordenados."""
+        cursor = (self.col(collection)
+                  .find(query or {})
+                  .sort(sort_by, direction)
+                  .skip(skip)
+                  .limit(limit))
+        return list(cursor)
+
     def update(self, collection: str, query: dict, new_data: dict) -> int:
         """Actualiza el primer documento que coincide. Devuelve modificados."""
         return self.col(collection).update_one(query, {"$set": new_data}).modified_count
