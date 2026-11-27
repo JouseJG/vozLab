@@ -30,3 +30,6 @@ Cython  # para compilar monotonic_align
 # api
 fastapi
 uvicorn
+pymongo
+minio
+pydub
