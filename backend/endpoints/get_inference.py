@@ -24,9 +24,6 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query
 
-sys.path.insert(0, str(Path(__file__).parent))          # endpoints/
-sys.path.insert(0, str(Path(__file__).parent.parent))   # backend/
-
 from slowapi import Limiter
 from .utils.limiter import limiter
 
