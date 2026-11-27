@@ -6,5 +6,5 @@ __pycache__
 
 tts-core/kikiri-tts
 tts-core/kokoro-finetune
-
+RVC-core
 test*.py
