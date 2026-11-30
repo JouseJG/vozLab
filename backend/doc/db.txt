@@ -5,6 +5,7 @@ Enum type{
 
 Table models{
   models_id uuid
+  name varchar
   model_type type 
   model_propietary uuid
 

@@ -24,6 +24,9 @@ COLLECTIONS = {
     "log_requests": [("user_id", 1), ("endpoint", 1)],
 }
 
+# campos NO unicos de cada coleccion (el resto de *_id/clave son unicos)
+NON_UNIQUE_INDEX = {"log_requests": {"user_id", "endpoint"}, "infers": {"job_start_time"}}
+
 
 class MongoConnector:
     """Conexión singleton + creación de colecciones."""
@@ -71,14 +74,18 @@ class MongoConnector:
                 print(f"[INIT] coleccion creada: {name}")
                 if name == "users":
                     self._create_admin(db)
+                if name == "models":
+                    from .modelCatalog import ensure_default_models
+
+                    ensure_default_models(db)
             else:
                 print(f"[INIT] coleccion existente: {name}")
             for field, direction in indexes:
-                self._ensure_index(db[name], field, direction)
+                unique = field in UNIQUE_FIELDS and field not in NON_UNIQUE_INDEX.get(name, set())
+                self._ensure_index(db[name], field, direction, unique)
 
     @staticmethod
-    def _ensure_index(collection, field: str, direction: int) -> None:
-        unique = field in UNIQUE_FIELDS
+    def _ensure_index(collection, field: str, direction: int, unique: bool) -> None:
         try:
             collection.create_index([(field, direction)], unique=unique)
         except OperationFailure:  # ya existe con otra definicion: re-crear
@@ -113,6 +120,9 @@ class MongoConnector:
         })
         db["api_keys"].insert_one({"key": api_key, "user_id": users_id})
         print(f"[INIT] usuario admin creado (apikey: {api_key})")
+        from .modelCatalog import ensure_default_models
+
+        ensure_default_models(db)
 
     def close(self) -> None:
         if self._client:
