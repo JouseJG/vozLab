@@ -37,12 +37,21 @@ Table infers{
   infers_id uudi
   infer_type type 
   infer_propietary uuid
+  models_id uuid
   status varchar
   file_url varchar
-  presigned_url varchar
+  text varchar
+  options json
+  worker_id varchar
+  job_retries int
   job_start_time data
   job_end_time data
 }
+
+// Cola FIFO sobre infers (status: pending -> processing -> completed|error)
+// Index: { status: 1, job_start_time: 1 } (partial: status == "pending")
+// claim_next(): findOneAndUpdate atomico FIFO por job_start_time (entrada en cola)
+// reclaim_stale(): processing antiguos -> pending (+1 retry) o error
 
 Table masks{
   masks_id uuid [pk]

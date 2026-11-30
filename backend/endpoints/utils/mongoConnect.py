@@ -83,6 +83,22 @@ class MongoConnector:
             for field, direction in indexes:
                 unique = field in UNIQUE_FIELDS and field not in NON_UNIQUE_INDEX.get(name, set())
                 self._ensure_index(db[name], field, direction, unique)
+            self._ensure_queue_index(db[name], name)
+
+    @staticmethod
+    def _ensure_queue_index(collection, name: str) -> None:
+        """Indices compuestos de soporte de cola/consultas."""
+        if name == "infers":
+            collection.create_index(
+                [("status", 1), ("job_start_time", 1)],
+                name="queue_fifo",
+                partialFilterExpression={"status": "pending"},
+            )
+        elif name == "log_requests":
+            collection.create_index(
+                [("created_at", -1)],
+                name="recent",
+            )
 
     @staticmethod
     def _ensure_index(collection, field: str, direction: int, unique: bool) -> None:

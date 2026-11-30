@@ -81,3 +81,62 @@ class DBManager:
         if not doc:
             raise ValueError(f"id real sin mascara: {id_}")
         return doc["masks_id"]
+
+    # ------------------------------------------------------------------
+    # Cola FIFO (sobre 'infers' con status pending/processing)
+    # ------------------------------------------------------------------
+    def claim_next(self, collection: str, worker_id: str,
+                   types: tuple = ("TTS", "VC")) -> dict | None:
+        """Pilla el job pendiente mas antiguo (FIFO) de forma atomica.
+
+        El orden se marca por el momento de entrada en cola: no hay que
+        reasignar job_start_time (el worker lo pisa al claimar).
+        """
+        from datetime import datetime, timezone
+
+        from pymongo import ReturnDocument
+
+        return self.col(collection).find_one_and_update(
+            {"status": "pending", "infer_type": {"$in": list(types)}},
+            {"$set": {
+                "status": "processing",
+                "worker_id": worker_id,
+            }},
+            sort=[("job_start_time", 1)],
+            return_document=ReturnDocument.AFTER,
+        )
+
+    def finish(self, collection: str, infers_id: str, status: str,
+               fields: dict | None = None) -> int:
+        """Cierra un job: completed|error + campos extra (file_url...).
+
+        job_start_time: si es None (job en cola) lo pone ahora si es completed;
+        si viene de un worker, lo deja intacto (ya lo puso el claim).
+        """
+        from datetime import datetime, timezone
+
+        update = {"status": status, "job_end_time": datetime.now(timezone.utc)}
+        update.update(fields or {})
+        return self.update(collection, {"infers_id": infers_id}, update)
+
+    def reclaim_stale(self, collection: str, stale_seconds: int,
+                      max_retries: int) -> int:
+        """Reintegra jobs 'processing' de workers muertos (job_start_time viejo)."""
+        from datetime import datetime, timedelta, timezone
+
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=stale_seconds)
+        result = self.col(collection).update_many(
+            {"status": "processing", "job_start_time": {"$lt": cutoff}},
+            [
+                {"$set": {
+                    "job_retries": {"$add": [{"$ifNull": ["$job_retries", 0]}, 1]},
+                }},
+                {"$set": {
+                    "status": {"$cond": [
+                        {"$gt": ["$job_retries", max_retries]}, "error", "pending"]},
+                    "worker_id": None,
+                    "job_start_time": None,
+                }},
+            ],
+        )
+        return result.modified_count
