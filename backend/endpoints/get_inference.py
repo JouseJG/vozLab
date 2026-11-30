@@ -36,10 +36,10 @@ minio = MinioManager()
 PUBLIC_FIELDS = ("infers_id", "infer_type", "status", "job_start_time", "job_end_time")
 
 
-def _public(doc: dict, mask_id: str | None = None) -> dict:
+def _public(doc: dict, mask_id: str) -> dict:
     """Documento apto para el cliente: sin ids internos ni url privada."""
     out = {field: doc.get(field) for field in PUBLIC_FIELDS}
-    out["infers_id"] = mask_id or doc["infers_id"]
+    out["infers_id"] = mask_id
     if doc.get("status") == "completed" and doc.get("file_url"):
         # presigned fresca en cada consulta: 5h desde la ULTIMA consulta
         out["file_url"] = minio.presigned_url_from_file_url(doc["file_url"])
@@ -50,15 +50,15 @@ def _public(doc: dict, mask_id: str | None = None) -> dict:
 
 @router.get("/inference/{infers_id}")
 @limiter.limit("1000/minute")
-def get_inference(request: Request, infers_id: str, is_mask: bool = True):
+def get_inference(request: Request, infers_id: str):
     try:
-        real_id = db.resolve_id(infers_id, is_mask)
+        real_id = db.resolve_id(infers_id, True)
     except ValueError:
         raise HTTPException(404, "sintesis no encontrada")
     doc = db.find("infers", {"infers_id": real_id})
     if not doc:
         raise HTTPException(404, "sintesis no encontrada")
-    return _public(doc, mask_id=infers_id if is_mask else None)
+    return _public(doc, mask_id=infers_id)
 
 
 @router.get("/inference")
