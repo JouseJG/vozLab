@@ -24,6 +24,7 @@ Table users{
   users_id uudi
   email varchar [not null, unique]
   name varchar [not null]
+  is_admin bool [not null]
   created_at timestamp [not null]
   updated_at timestamp [not null]
   passwordHash hash
