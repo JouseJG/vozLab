@@ -5,8 +5,7 @@ dbManager.py — Consultas a MongoDB. Usa mongoConnect.
 
 import uuid
 
-from utils.mongoConnect import connect
-
+from .mongoConnect import connect
 
 class DBManager:
     def __init__(self):
@@ -27,10 +26,10 @@ class DBManager:
         """Devuelve una UUID nueva para usar como id en cualquier coleccion."""
         return str(uuid.uuid4())
 
-    # def insert(self, collection: str, query: dict) -> str:
-    #     """Inserta un documento (debe traer su id/_id). Devuelve su id."""
-    #     self.col(collection).insert_one(query)
-    #     return query.get("_id") or query.get("id")
+    def insert(self, collection: str, query: dict) -> str:
+        """Inserta un documento (debe traer su id/_id). Devuelve su id."""
+        self.col(collection).insert_one(query)
+        return query.get("_id") or query.get("id")
 
     def find(self, collection: str, query: dict) -> dict | None:
         """Busca un documento. Devuelve el primero o None."""
