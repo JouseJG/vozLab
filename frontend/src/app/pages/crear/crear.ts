@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, type Ajustes, type Modelo } from '../../core/api.service';
@@ -107,12 +107,19 @@ export class Crear {
     if (this.api.autorizados()) {
       this.api.cargarModelos();
     }
-    const seleccionado = this.api.modeloSeleccionado();
-    if (seleccionado) {
-      this.modelo.set(seleccionado);
-      this.modo.set(seleccionado.model_type === 'VC' ? 'vc' : 'tts');
-      this.api.modeloSeleccionado.set(null);
-    }
+    // Al entrar en la pestaña "usar", el modelo elegido puede venir de /modelos
+    effect(() => {
+      const pend = this.api.modeloSeleccionado();
+      if (!pend) return;
+      this.modo.set(pend.model_type === 'VC' ? 'vc' : 'tts');
+      const visible = this.modelosVisibles().some(
+        (x) => x.models_id === pend.models_id,
+      );
+      if (visible) {
+        this.modelo.set(pend);
+        queueMicrotask(() => this.api.modeloSeleccionado.set(null));
+      }
+    });
   }
 
   protected alternarModo(modo: Modo): void {

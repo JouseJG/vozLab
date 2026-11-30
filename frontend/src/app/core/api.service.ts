@@ -5,7 +5,7 @@ import {
   HttpEvent,
   HttpRequest,
 } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, map, tap, throwError } from 'rxjs';
 
 const CLAVE = 'vozlab.api_key';
@@ -65,6 +65,7 @@ export interface InferResponse {
   infers_id: string;
   infer_type: string;
   status: string;
+  text?: string | null;
   file_url?: string | null;
   job_start_time?: string;
   job_end_time?: string;
@@ -76,6 +77,7 @@ export interface ListaAudiosFiltros {
   tipo: string | null;
   estado: string | null;
   orden: 'asc' | 'desc';
+  busqueda?: string;
 }
 
 export interface ListaAudiosResponse {
@@ -91,7 +93,7 @@ export interface ListaModelosFiltros {
   limite: number;
   tipo: string | null;
   estado: string | null;
-
+  busqueda?: string;
   orden?: 'asc' | 'desc';
 }
 
@@ -124,7 +126,17 @@ export class ApiService {
 
   readonly tieneClave = computed(() => !!apiKey());
 
+  private _pendiente: string | null = null;
+
   constructor() {
+    const modelos = this.modelos;
+    effect(() => {
+      if (!this._pendiente) return;
+      const encontrado = modelos().find((m) => m.models_id === this._pendiente);
+      if (encontrado) {
+        this.modeloSeleccionado.set(encontrado);
+      }
+    });
     window.addEventListener('vozlab:unauthorized', () => {
       this.autorizados.set(false);
     });
@@ -189,6 +201,7 @@ export class ApiService {
     };
     if (filtros.tipo) params['type'] = filtros.tipo;
     if (filtros.estado) params['status'] = filtros.estado;
+    if (filtros.busqueda) params['search'] = filtros.busqueda;
     return this.http.get<ListaAudiosResponse>(`${this.base}/inference`, {
       params,
     });
@@ -202,13 +215,20 @@ export class ApiService {
     };
     if (filtros.tipo) params['type'] = filtros.tipo;
     if (filtros.estado) params['status'] = filtros.estado;
+    if (filtros.busqueda) params['search'] = filtros.busqueda;
     return this.http.get<ListaModelosResponse>(`${this.base}/models`, {
       params,
     });
   }
 
   usarModelo(m: Modelo): void {
-    this.modeloSeleccionado.set(m);
+    const enLista = this.modelos().find((x) => x.models_id === m.models_id);
+    if (enLista) {
+      this.modeloSeleccionado.set(enLista);
+    } else {
+      this._pendiente = m.models_id;
+      this.cargarModelos();
+    }
   }
 
   getInferencia(id: string) {

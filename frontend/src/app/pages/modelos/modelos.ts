@@ -71,16 +71,11 @@ export class Modelos {
         limite: this.limite,
         tipo: this.tipo() || null,
         estado: 'completed',
+        busqueda: this.busqueda().trim() || undefined,
       })
       .subscribe({
         next: (res) => {
-          const b = this.busqueda().trim().toLowerCase();
-          const filtrado = b
-            ? res.items.filter((m) =>
-                m.name.toLowerCase().includes(b),
-              )
-            : res.items;
-          this.items.set(filtrado);
+          this.items.set(res.items);
           this.total.set(res.total);
           this.paginas.set(res.pages);
         },

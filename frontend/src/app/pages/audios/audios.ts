@@ -82,16 +82,11 @@ export class Audios {
         limite: this.limite,
         tipo: this.tipo() || null,
         orden: this.orden(),
+        busqueda: this.busqueda().trim() || undefined,
       })
       .subscribe({
         next: (res) => {
-          const b = this.busqueda().trim().toLowerCase();
-          const filtrado = b
-            ? res.items.filter((i) =>
-                i.infers_id.toLowerCase().includes(b) ||
-                i.infer_type.toLowerCase().includes(b),
-              )
-            : res.items;
+          const filtrado = res.items;
           this.items.set(filtrado);
           this.total.set(res.total);
           this.paginas.set(res.pages);
@@ -152,6 +147,10 @@ export class Audios {
   }
 
   protected nombre(audio: InferResponse): string {
+    const texto = (audio.text ?? '').trim();
+    if (texto) {
+      return texto.length > 48 ? `${texto.slice(0, 48)}…` : texto;
+    }
     return audio.infer_type === 'TTS'
       ? `Inferencia ${audio.infers_id.slice(0, 8)}`
       : `Conversión ${audio.infers_id.slice(0, 8)}`;
