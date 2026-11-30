@@ -6,14 +6,16 @@ import {
   signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService, apiKey } from '../../core/api.service';
 
 type Vista = 'crear' | 'audios' | 'modelos';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, FormsModule],
   selector: 'app-navbar',
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
@@ -21,6 +23,11 @@ type Vista = 'crear' | 'audios' | 'modelos';
 export class Navbar {
   protected readonly creditos = 7140;
   protected readonly vista = signal<Vista>('crear');
+  protected readonly abierto = signal(false);
+
+  protected readonly api = inject(ApiService);
+  protected readonly claveTemporal = signal('');
+  protected readonly claveGuardada = signal<string | null>(null);
 
   private readonly router = inject(Router);
 
@@ -34,6 +41,27 @@ export class Navbar {
   protected cambiar(vista: Vista): void {
     this.vista.set(vista);
     this.router.navigate(['/', vista]);
+  }
+
+  protected toggle(): void {
+    if (!this.abierto()) {
+      this.claveTemporal.set('');
+      this.claveGuardada.set(this.ocultar(apiKey()));
+    }
+    this.abierto.update((v) => !v);
+  }
+
+  protected guardar(): void {
+    const clave = this.claveTemporal().trim();
+    if (!clave) return;
+    this.api.probar(clave);
+    this.claveTemporal.set('');
+    this.abierto.set(false);
+  }
+
+  private ocultar(clave: string | null): string | null {
+    if (!clave || clave.length < 8) return clave;
+    return `${clave.slice(0, 4)}…${clave.slice(-4)}`;
   }
 
   private sincronizar(url: string): void {

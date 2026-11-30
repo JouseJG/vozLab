@@ -42,23 +42,33 @@ export class Crear {
   protected readonly modelos = this.api.modelos;
   protected readonly modelo = signal<Modelo | null>(null);
   protected readonly ultimoAudio = this.api.ultimoAudio;
+  protected readonly errorApi = this.api.error;
 
   protected readonly velocidad = signal(1.0);
   protected readonly split = signal('+p');
   protected readonly phonemes = signal('');
   protected readonly pitch = signal(0);
+
   protected readonly audioOrigen = signal<AudioOrigen | null>(null);
   protected readonly audioURL = signal<string | null>(null);
 
   protected readonly maxCaracteres = 1000;
   protected readonly splitList = SPLIT_LIST;
 
-  protected readonly modelosVC = computed(() =>
+  protected readonly tts = computed(() =>
+    this.modelos().filter((m) => m.model_type === 'TTS'),
+  );
+
+  protected readonly vc = computed(() =>
     this.modelos().filter((m) => m.model_type === 'VC'),
   );
 
+  protected readonly modelosVisibles = computed(() =>
+    this.modo() === 'tts' ? this.tts() : this.vc(),
+  );
+
   protected readonly modeloActual = computed(
-    () => this.modelo() ?? this.modelos()[0] ?? null,
+    () => this.modelo() ?? this.modelosVisibles()[0] ?? null,
   );
 
   protected readonly audioListo = computed(() => {
@@ -86,13 +96,23 @@ export class Crear {
   });
 
   protected readonly tituloAudio = computed(() => {
-    const texto =
-      this.modo() === 'tts' ? this.texto().trim() : (this.audioOrigen()?.nombre ?? '');
-    return texto.length > 60 ? `${texto.slice(0, 60)}…` : texto;
+    const audio = this.audioListo();
+    if (audio) {
+      return `Inferencia ${audio.infers_id.slice(0, 8)}`;
+    }
+    return '';
   });
 
   constructor() {
-    this.api.cargarModelos();
+    if (this.api.autorizados()) {
+      this.api.cargarModelos();
+    }
+    const seleccionado = this.api.modeloSeleccionado();
+    if (seleccionado) {
+      this.modelo.set(seleccionado);
+      this.modo.set(seleccionado.model_type === 'VC' ? 'vc' : 'tts');
+      this.api.modeloSeleccionado.set(null);
+    }
   }
 
   protected alternarModo(modo: Modo): void {
@@ -118,11 +138,6 @@ export class Crear {
     return SPLIT_LABELS[clave] ?? clave;
   }
 
-  protected reproducirOrigen(): void {
-    const url = this.audioURL();
-    if (url) new Audio(url).play();
-  }
-
   protected onAudio(event: Event): void {
     const fichero = (event.target as HTMLInputElement).files?.[0];
     if (!fichero) return;
@@ -144,6 +159,11 @@ export class Crear {
       });
       this.audioURL.set(url);
     });
+  }
+
+  protected reproducirOrigen(): void {
+    const url = this.audioURL();
+    if (url) new Audio(url).play();
   }
 
   protected generar(): void {

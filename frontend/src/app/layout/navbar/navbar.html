@@ -33,11 +33,50 @@
 
   <div class="cuenta">
     <span class="creditos">{{ creditos | number }} <small>créditos</small></span>
-    <button class="mi-cuenta" type="button">
-      Mi cuenta
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
+
+    <div class="menu-cuenta">
+      <button
+        class="mi-cuenta"
+        type="button"
+        [class.conectado]="api.autorizados()"
+        [attr.aria-expanded]="abierto()"
+        (click)="toggle()"
+      >
+        Mi cuenta
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
+      </button>
+
+      @if (abierto()) {
+        <div class="fondo" (click)="toggle()"></div>
+        <div class="desplegable">
+          <p class="titulo">API Key</p>
+          @if (api.error(); as err) {
+            <p class="aviso">{{ err }}</p>
+          } @else {
+            <p class="conectado-texto">
+              Conectado<code>{{ claveGuardada() }}</code>
+            </p>
+          }
+
+          <label>
+            <span>API Key</span>
+            <input
+              type="password"
+              autocomplete="off"
+              placeholder="xxxxxxxxxxxxxxxxxxxxxxxx"
+              [ngModel]="claveTemporal()"
+              (ngModelChange)="claveTemporal.set($event)"
+              (keyup.enter)="guardar()"
+            />
+          </label>
+
+          <div class="acciones">
+            <button type="button" class="primario" [disabled]="!claveTemporal().trim()" (click)="guardar()">
+              Guardar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 </header>

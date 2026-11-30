@@ -25,9 +25,7 @@
     </button>
     <button type="button" class="ver-audios" (click)="irAudios()">
       Ver audios
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M7 17 17 7m0 0h-7m7 0v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
     </button>
   </div>
 
@@ -35,7 +33,7 @@
     <div class="barra-superior">
       <div class="selector-modelo">
         <button type="button" class="modelo" (click)="toggleModelos()">
-          <span class="punto" aria-hidden="true">◈</span>
+          <i class="ph ph-microphone-stage punto" aria-hidden="true"></i>
           @if (modo() === 'tts') {
             @if (modeloActual(); as m) {
               {{ m.name }} · {{ m.lang }}
@@ -49,14 +47,12 @@
               Sin modelos
             }
           }
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
         </button>
 
         @if (abiertoModelos()) {
           <ul class="desplegable">
-            @for (m of modo() === 'tts' ? modelos() : modelosVC(); track m.models_id) {
+            @for (m of modelosVisibles(); track m.models_id) {
               <li>
                 <button type="button" (click)="elegirModelo(m)">
                   {{ m.name }} · {{ m.lang }}
@@ -158,9 +154,7 @@
             Generando…
           } @else {
             Generar voz
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
           }
         </button>
       </div>
@@ -175,9 +169,7 @@
             [attr.aria-label]="audioURL() ? 'Reproducir' : 'Reproducir audio'"
             (click)="audioURL() && reproducirOrigen()"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            <i class="ph ph-play" aria-hidden="true"></i>
           </button>
           <div class="datos">
             <p class="nombre">{{ audio.nombre }}</p>
@@ -196,10 +188,7 @@
         </div>
       } @else {
         <label class="zona-subida">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+          <i class="ph ph-upload-simple" aria-hidden="true"></i>
           <span>Sube o arrastra un audio</span>
           <small>WAV, MP3 o FLAC · máx. 10 MB</small>
           <input
@@ -219,7 +208,7 @@
 
       <div class="pie-tarjeta">
         <label class="subir-otro">
-          ♣ Subir otro audio
+          <i class="ph ph-upload-simple" aria-hidden="true"></i> Subir otro audio
           <input
             type="file"
             accept="audio/*"
@@ -237,9 +226,7 @@
             Convirtiendo…
           } @else {
             Convertir voz
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
           }
         </button>
       </div>
@@ -269,9 +256,7 @@
           aria-label="Reproducir"
           (click)="escuchar()"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M8 5v14l11-7z" />
-          </svg>
+          <i class="ph ph-play" aria-hidden="true"></i>
         </button>
         <div class="info">
           <p class="titulo">{{ tituloAudio() }}</p>
@@ -280,9 +265,7 @@
         <audio controls [src]="audio.file_url"></audio>
         <div class="acciones">
           <button type="button" class="descarga" title="Descargar" (click)="descargar()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <i class="ph ph-download-simple" aria-hidden="true"></i>
           </button>
         </div>
       </div>
@@ -297,8 +280,6 @@
 
   <a class="cta-modelos" routerLink="/modelos">
     ¿Buscas una voz única? <strong>Entrena tu propio modelo</strong>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
+    <i class="ph ph-arrow-right" aria-hidden="true"></i>
   </a>
 </section>

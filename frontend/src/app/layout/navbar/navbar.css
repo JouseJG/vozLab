@@ -97,6 +97,14 @@
   font-weight: 400;
 }
 
+.menu-cuenta {
+  position: relative;
+}
+
+.mi-cuenta i {
+  font-size: 0.8rem;
+}
+
 .mi-cuenta {
   display: flex;
   align-items: center;
@@ -116,4 +124,125 @@
 .mi-cuenta:hover {
   background: var(--superficie-hover);
   border-color: var(--rosa-acento);
+}
+
+.mi-cuenta.conectado {
+  border-color: var(--exito);
+}
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.desplegable {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 300px;
+  padding: 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.desplegable .titulo {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-secundario);
+}
+
+.conectado-texto {
+  margin: 0 0 0.75rem;
+  color: var(--exito);
+  font-size: 0.85rem;
+}
+
+.conectado-texto code {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  background: var(--fondo);
+  border-radius: 5px;
+  color: var(--texto-secundario);
+  font-size: 0.78rem;
+}
+
+.aviso {
+  margin: 0 0 0.75rem;
+  color: var(--error);
+  font-size: 0.82rem;
+}
+
+.desplegable label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
+
+.desplegable input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.desplegable input:focus {
+  outline: none;
+  border-color: var(--rosa-acento);
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.primario,
+.secundario {
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.primario {
+  background: var(--rosa-acento);
+  border: none;
+  color: var(--fondo);
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--rosa-claro);
+}
+
+.primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secundario {
+  background: none;
+  border: 1px solid var(--borde);
+  color: var(--texto-secundario);
+}
+
+.secundario:hover {
+  border-color: var(--error);
+  color: var(--error);
 }
