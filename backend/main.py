@@ -1,3 +1,5 @@
+import json
+import time
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -9,6 +11,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from endpoints.utils.dbManager import DBManager
 from endpoints.utils.mongoConnect import connect  # noqa: E402
@@ -33,16 +36,47 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 async def validate_api_key(request: Request, call_next):
     try:
         header_api_key = request.headers.get("x-api-key")
-        response=db.find("api_keys", {"key": header_api_key})
-        
-        if response:
-            request.state.user_id = response['user_id']
-            response = await call_next(request)
-            return response
-        
+        apikey_doc = db.find("api_keys", {"key": header_api_key})
+
+        if not apikey_doc:
+            return JSONResponse(status_code=403, content={"message": "Forbidden"})
+
+        request.state.user_id = apikey_doc["user_id"]
+    except Exception:
         return JSONResponse(status_code=403, content={"message": "Forbidden"})
-    except:
-        return JSONResponse(status_code=403, content={"message": "Forbidden"})
+
+    t0 = time.perf_counter()
+
+    t0 = time.perf_counter()
+
+    # capturar el body ANTES: Starlette lo cachea en _body y la ruta puede releerlo
+    body = b""
+    if request.method in ("POST", "PUT", "PATCH"):
+        try:
+            body = await request.body()
+        except Exception:
+            body = b""
+
+    # procesar la peticion (la ruta puede leer el body aqui)
+    response = await call_next(request)
+
+    request_data = None
+    if body:
+        try:
+            request_data = json.loads(body)
+        except Exception:
+            request_data = body.decode("utf-8", errors="ignore")[:2000]
+
+    db.insert("log_requests", {
+        "request_id": db.new_id(),
+        "user_id": getattr(request.state, "user_id", None),
+        "method": request.method,
+        "endpoint": str(request.url.path),
+        "request_data": request_data,
+        "http_code": int(response.status_code),
+        "response_time": int((time.perf_counter() - t0) * 1000),
+    })
+    return response
 
 app.include_router(post_tts)
 app.include_router(get_inference)

@@ -8,10 +8,12 @@ Devuelve un cliente singleton para el dbManager.
 import os
 
 from pymongo import MongoClient
-from pymongo.errors import CollectionInvalid, ConnectionFailure, ServerSelectionTimeoutError
+from pymongo.errors import CollectionInvalid, ConnectionFailure, OperationFailure, ServerSelectionTimeoutError
 
 MONGO_URI = lambda: os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB = lambda: os.getenv("MONGO_DB", "vozlab")
+
+UNIQUE_FIELDS = ("models_id", "users_id", "infers_id", "masks_id", "object_id", "key")
 
 COLLECTIONS = {
     "models": [("models_id", 1)],
@@ -72,7 +74,19 @@ class MongoConnector:
             else:
                 print(f"[INIT] coleccion existente: {name}")
             for field, direction in indexes:
-                db[name].create_index([(field, direction)], unique=(field.endswith("_id")))
+                self._ensure_index(db[name], field, direction)
+
+    @staticmethod
+    def _ensure_index(collection, field: str, direction: int) -> None:
+        unique = field in UNIQUE_FIELDS
+        try:
+            collection.create_index([(field, direction)], unique=unique)
+        except OperationFailure:  # ya existe con otra definicion: re-crear
+            try:
+                collection.drop_index(f"{field}_1" if direction == 1 else f"{field}_{direction}")
+            except Exception:
+                pass
+            collection.create_index([(field, direction)], unique=unique)
 
     def _create_admin(self, db) -> None:
         """Crea el usuario admin inicial (is_admin=True) + su api key."""

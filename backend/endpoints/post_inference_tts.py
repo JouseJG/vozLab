@@ -105,20 +105,22 @@ def _run_synthesis(infers_id: str, req: TTSRequest) -> None:
 @limiter.limit("10/minute")
 def post_inference_tts(request: Request, req: TTSRequest):
     infers_id = db.new_id()
-    json = {
+    doc = {
         "infers_id": infers_id,
         "infer_type": "TTS",
         "infer_propietary": request.state.user_id,
         "status": "pending",
         "file_url": None,
-        "presigned_url": None,
         "job_start_time": datetime.now(timezone.utc),
         "job_end_time": None,
     }
-    db.insert("infers", json)
-    db.create_mask(infers_id)
+    db.insert("infers", doc)
+    mask_id = db.create_mask(infers_id)
 
     threading.Thread(target=_run_synthesis, args=(infers_id, req), daemon=True).start()
-    json["infers_id"] = db.resolve_id(infers_id, is_mask=False)  # mask_id para el cliente
-    json.pop("infer_propietary")
-    return json
+    return {
+        "infers_id": mask_id,
+        "infer_type": "TTS",
+        "status": "pending",
+        "job_start_time": doc["job_start_time"],
+    }
