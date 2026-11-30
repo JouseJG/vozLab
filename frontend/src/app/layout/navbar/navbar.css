@@ -39,19 +39,32 @@
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   height: 100%;
   padding: 0 1.25rem;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--texto-secundario);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease;
+}
+
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rosa-acento);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
 }
 
 .tab:hover {
@@ -60,7 +73,10 @@
 
 .tab[aria-selected='true'] {
   color: var(--texto);
-  border-bottom-color: var(--rosa-acento);
+}
+
+.tab[aria-selected='true']::after {
+  transform: scaleX(1);
 }
 
 .cuenta {
