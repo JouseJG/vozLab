@@ -50,8 +50,11 @@ def _public(doc: dict, mask_id: str | None = None) -> dict:
 
 @router.get("/inference/{infers_id}")
 @limiter.limit("1000/minute")
-def get_inference(request: Request,infers_id: str, is_mask: bool = True):
-    real_id = db.resolve_id(infers_id, is_mask)
+def get_inference(request: Request, infers_id: str, is_mask: bool = True):
+    try:
+        real_id = db.resolve_id(infers_id, is_mask)
+    except ValueError:
+        raise HTTPException(404, "sintesis no encontrada")
     doc = db.find("infers", {"infers_id": real_id})
     if not doc:
         raise HTTPException(404, "sintesis no encontrada")
