@@ -63,17 +63,19 @@ def list_models(
     search: str | None = Query(None, min_length=1, max_length=64),
 ):
     query = {
-        "$or": [
-            {"is_public": True},
-            {"model_propietary": request.state.user_id},
+        "$and": [
+            {"$or": [
+                {"is_public": True},
+                {"model_propietary": request.state.user_id},
+            ]}
         ]
     }
     if type:
-        query["model_type"] = type
+        query["$and"].append({"model_type": type})
     if status:
-        query["status"] = status
+        query["$and"].append({"status": status})
     if search:
-        query["name"] = {"$regex": re.escape(search), "$options": "i"}
+        query["$and"].append({"name": {"$regex": re.escape(search), "$options": "i"}})
 
     total = db.count("models", query)
     order = 1 if sort == "asc" else -1

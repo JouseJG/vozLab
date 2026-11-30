@@ -121,3 +121,31 @@ class TestModels:
         res = httpx.get(f"{api_server}/models", headers=HEADERS,
                         params={"search": ""}, timeout=10)
         assert res.status_code == 422
+
+    def test_search_privado_ajeno_no_aparece(self, api_server, mongo):
+        """Un modelo privado de otro usuario no sale ni buscando por su nombre."""
+        import uuid
+
+        priv = str(uuid.uuid4())
+        mongo.models.insert_one({
+            "models_id": priv, "name": "Privado ajenisimo", "model_type": "TTS",
+            "model_propietary": "otro-usuario-xyz", "is_public": False,
+            "lang": "a", "status": "completed", "file_tts_url": "voices/x.pt",
+        })
+        try:
+            res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                            params={"search": "ajenisimo"}, timeout=10)
+            assert res.status_code == 200
+            assert res.json()["total"] == 0
+        finally:
+            mongo.models.delete_many({"model_propietary": "otro-usuario-xyz"})
+
+    def test_search_combinado_con_type(self, api_server):
+        """search + type se aplican a la vez (no se anulan)."""
+        res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                        params={"search": "ingles", "type": "TTS"}, timeout=10)
+        assert res.status_code == 200
+        assert res.json()["total"] > 0
+        res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                        params={"search": "ingles", "type": "VC"}, timeout=10)
+        assert res.json()["total"] == 0
