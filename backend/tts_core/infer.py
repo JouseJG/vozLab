@@ -45,8 +45,8 @@ def load_voice(voice: str | Path) -> tuple[object, str, str | None]:
     return str(pack), str(pack)[0], None
 
 
-def _get_pipeline(lang: str, weights: str | None) -> object:
-    key = lang if weights is None else f"{lang}:{weights}"
+def _get_pipeline(lang: str, weights: str | None, repo_id: str = "hexgrad/Kokoro-82M") -> object:
+    key = f"{lang}:{repo_id}" if weights is None else f"{lang}:{weights}"
     if key not in _PIPELINES:
         from kokoro import KModel, KPipeline
 
@@ -54,8 +54,8 @@ def _get_pipeline(lang: str, weights: str | None) -> object:
             w = Path(weights)
             model = KModel(config=str(w.parent / "config.json"), model=str(w))
         else:
-            model = KModel()
-        _PIPELINES[key] = KPipeline(lang_code=lang, model=model, repo_id="hexgrad/Kokoro-82M")
+            model = KModel(repo_id=repo_id)
+        _PIPELINES[key] = KPipeline(lang_code=lang, model=model, repo_id=repo_id)
     return _PIPELINES[key]
 
 
@@ -78,13 +78,20 @@ def synthesize(
     vektor=None,
     phonemes: str | None = None,
     pitch_shift: float = 0.0,
+    lang: str | None = None,
+    weights: str | None = None,
+    repo_id: str = "hexgrad/Kokoro-82M",
 ) -> tuple[np.ndarray, int]:
     """Genera audio (float32 mono) + sample rate.
 
     voice puede ser:
-      - nombre stock Kokoro (ej. "af_sara")
+      - nombre stock Kokoro (ej. "af_heart")
       - .pt de voicepack entrenado
       - carpeta voice card (voice.json + voice.pt [+ kokoro-finetuned.pth])
+      - tensor torch con el voicepack (la API lo baja de MinIO)
+
+    lang/weights/repo_id: forzar idioma, pesos finetuneados o repo HF.
+    Si voice es un path a una voice card, se leen de ahi.
 
     Ajustes:
       - speed: velocidad de locucion (0.5 - 2.0)
@@ -93,8 +100,14 @@ def synthesize(
       - phonemes: IPA ya fonemizado -> bypass del G2P (generate_from_tokens)
       - pitch_shift: semitonos (-5..+5), post-proceso con librosa
     """
-    voz, lang, weights = load_voice(voice)
-    pipe = _get_pipeline(lang, weights)
+    if lang is None or weights is None:
+        voz, guessed_lang, guessed_weights = load_voice(voice)
+        lang = lang or guessed_lang
+        weights = weights if weights is not None else guessed_weights
+    else:
+        voz = voice
+
+    pipe = _get_pipeline(lang, weights, repo_id)
 
     if vektor is not None:
         import torch

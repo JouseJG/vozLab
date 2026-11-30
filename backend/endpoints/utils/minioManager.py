@@ -35,6 +35,18 @@ class MinioManager:
         )
         return f"minio://{MINIO_BUCKET}/{object_name}"
 
+    def download(self, file_url: str) -> bytes:
+        """Descarga el objeto cuyo file_url interno guardamos en la BD."""
+        object_name = file_url.removeprefix(f"minio://{MINIO_BUCKET}/")
+        response = None
+        try:
+            response = self._client.get_object(MINIO_BUCKET, object_name)
+            return response.read()
+        finally:
+            if response is not None:
+                response.close()
+                response.release_conn()
+
     def presigned_url(self, object_name: str) -> str:
         """URL temporal de descarga para el cliente (caduca a las 5h)."""
         from datetime import timedelta
