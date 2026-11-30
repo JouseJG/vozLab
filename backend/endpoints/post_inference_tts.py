@@ -25,7 +25,6 @@ Estados de 'status': pending -> processing -> completed | error
 
 import io
 import sys
-import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -107,57 +106,6 @@ def _load_model_spec(model: dict):
     pack = torch.load(voice_file, map_location="cpu", weights_only=True)
     return {"voice": pack, "lang": model["lang"], "weights": str(weights) if weights else None}, workdir
 
-def _run_synthesis(infers_id: str, model: dict, req: TTSRequest) -> None:
-    """Hilo de fondo: procesa la sintesis y actualiza 'infers' segun avance."""
-    db.update("infers", {"infers_id": infers_id}, {"status": "processing"})
-    workdir = None
-    try:
-        spec, workdir = _load_model_spec(model)
-        if isinstance(spec, dict):
-            audio, sr = synthesize(
-                text=req.text,
-                voice=spec["voice"],
-                lang=spec["lang"],
-                weights=spec["weights"],
-                speed=req.speed,
-                split=req.split,
-                phonemes=req.phonemes,
-                pitch_shift=req.pitch_shift,
-            )
-        else:
-            audio, sr = synthesize(
-                text=req.text,
-                voice=spec,
-                speed=req.speed,
-                split=req.split,
-                phonemes=req.phonemes,
-                pitch_shift=req.pitch_shift,
-            )
-        if audio.size == 0:
-            raise RuntimeError("el modelo no genero audio")
-
-        data = _encode_audio(audio, sr)
-        object_name = f"inferences/{infers_id}.wav"
-        file_url = minio.upload(object_name, data, content_type="audio/wav")
-
-        db.update("infers", {"infers_id": infers_id}, {
-            "status": "completed",
-            "file_url": file_url,
-            "job_end_time": datetime.now(timezone.utc),
-        })
-    except Exception as exc:
-        db.update("infers", {"infers_id": infers_id}, {
-            "status": "error",
-            "file_url": f"error: {exc}",
-            "job_end_time": datetime.now(timezone.utc),
-        })
-    finally:
-        if workdir:
-            import shutil
-
-            shutil.rmtree(workdir, ignore_errors=True)
-
-
 @router.post("/inference_tts")
 @limiter.limit("10/minute")
 def post_inference_tts(request: Request, req: TTSRequest):
@@ -170,13 +118,18 @@ def post_inference_tts(request: Request, req: TTSRequest):
         "models_id": model["models_id"],
         "status": "pending",
         "file_url": None,
+        "text": req.text,
+        "options": {
+            "speed": req.speed,
+            "split": req.split,
+            "phonemes": req.phonemes,
+            "pitch_shift": req.pitch_shift,
+        },
         "job_start_time": datetime.now(timezone.utc),
         "job_end_time": None,
     }
     db.insert("infers", doc)
     mask_id = db.create_mask(infers_id)
-
-    threading.Thread(target=_run_synthesis, args=(infers_id, model, req), daemon=True).start()
     return {
         "infers_id": mask_id,
         "infer_type": "TTS",
