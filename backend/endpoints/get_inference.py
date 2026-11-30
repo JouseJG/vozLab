@@ -90,7 +90,7 @@ def list_inferences(
         try:
             mask_id = db.resolve_id(doc["infers_id"], is_mask=False)
         except ValueError:
-            mask_id = None
+            continue  # un documento sin mascara no debe exponerse
         items.append(_public(doc, mask_id=mask_id))
 
     return {
