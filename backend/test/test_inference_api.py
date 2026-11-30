@@ -136,6 +136,21 @@ class TestTTSFlow:
         assert res.status_code == 200
         assert all(i["status"] == "completed" for i in res.json()["items"])
 
+    def test_search_by_text(self, api_server, model_id):
+        res = httpx.post(f"{api_server}/inference_tts", headers=HEADERS,
+                         timeout=30, json={
+                             "text": "Frase unica para buscar xyzzy",
+                             "model_id": model_id,
+                         })
+        assert res.status_code == 200
+        res = httpx.get(f"{api_server}/inference", headers=HEADERS,
+                        params={"search": "xyzzy"}, timeout=10)
+        assert res.status_code == 200
+        assert res.json()["total"] >= 1
+        res = httpx.get(f"{api_server}/inference", headers=HEADERS,
+                        params={"search": "noexiste123"}, timeout=10)
+        assert res.json()["total"] == 0
+
 
 @pytest.mark.integration
 class TestGetEndpoints:

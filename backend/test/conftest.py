@@ -43,6 +43,16 @@ def api_server():
     thread = __import__("threading").Thread(target=srv.run, daemon=True)
     thread.start()
 
+    # worker en hilo daemon: consume la cola para que los tests E2E funcionen
+    from workers import runner
+    from workers.tts_worker import process_job
+
+    __import__("threading").Thread(
+        target=runner.run,
+        kwargs={"process_job": process_job, "types": ("TTS",), "limit": None},
+        daemon=True,
+    ).start()
+
     base_url = f"http://127.0.0.1:{port}"
     for _ in range(50):
         try:
@@ -53,6 +63,7 @@ def api_server():
     else:
         pytest.fail("el servidor de tests no arranco")
     yield base_url
+    runner.RUNNING = False
     srv.should_exit = True
     time.sleep(0.5)
 
