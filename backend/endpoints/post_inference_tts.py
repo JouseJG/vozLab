@@ -14,7 +14,6 @@ Body:
   "vektor": "/storage/v.pt",   // str o None (ruta tensor estilo)
   "phonemes": null,            // str o None (IPA bypass G2P)
   "pitch_shift": 0.0,          // -5..+5 semitonos
-  "user_id": "uuid"            // propietario del job
 }
 
 El audio se guarda SIEMPRE en wav en MinIO (file_url interno, privado).
@@ -32,13 +31,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from slowapi import Limiter
 from .utils.limiter import limiter
 
-from infer import synthesize  # noqa: E402
+from tts_core.infer import synthesize  # noqa: E402
 from .utils.dbManager import DBManager  # noqa: E402
 from .utils.minioManager import MinioManager  # noqa: E402
 
@@ -50,7 +49,6 @@ minio = MinioManager()
 class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1)
     voice: str = Field(...)
-    user_id: str = Field(...)
     speed: float = Field(1.0, ge=0.5, le=2.0)
     split: str = Field("+p")
     vektor: Optional[str] = None
@@ -105,12 +103,12 @@ def _run_synthesis(infers_id: str, req: TTSRequest) -> None:
 
 @router.post("/inference_tts")
 @limiter.limit("10/minute")
-def post_inference_tts(req: TTSRequest):
+def post_inference_tts(request: Request, req: TTSRequest):
     infers_id = db.new_id()
     json = {
         "infers_id": infers_id,
         "infer_type": "TTS",
-        "infer_propietary": req.user_id,
+        "infer_propietary": request.state.user_id,
         "status": "pending",
         "file_url": None,
         "presigned_url": None,

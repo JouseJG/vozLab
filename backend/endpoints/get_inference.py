@@ -15,14 +15,13 @@ Query params del listado:
   limit    int  (defecto 20, max 100)
   type     "TTS" | "VC"   (filtro por infer_type)
   status   "pending" | "processing" | "completed" | "error"
-  user_id  uuid           (solo las de ese usuario)
   sort     "asc" | "desc" por job_start_time (defecto desc)
 """
 
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from slowapi import Limiter
 from .utils.limiter import limiter
@@ -51,7 +50,7 @@ def _public(doc: dict, mask_id: str | None = None) -> dict:
 
 @router.get("/inference/{infers_id}")
 @limiter.limit("1000/minute")
-def get_inference(infers_id: str, is_mask: bool = True):
+def get_inference(request: Request,infers_id: str, is_mask: bool = True):
     real_id = db.resolve_id(infers_id, is_mask)
     doc = db.find("infers", {"infers_id": real_id})
     if not doc:
@@ -62,13 +61,14 @@ def get_inference(infers_id: str, is_mask: bool = True):
 @router.get("/inference")
 @limiter.limit("1000/minute")
 def list_inferences(
+    request: Request,
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     type: str | None = Query(None, pattern="^(TTS|VC)$"),
     status: str | None = Query(None, pattern="^(pending|processing|completed|error)$"),
-    user_id: str | None = Query(None),
     sort: str = Query("desc", pattern="^(asc|desc)$"),
 ):
+    user_id = request.state.user_id
     query = {}
     if type:
         query["infer_type"] = type
