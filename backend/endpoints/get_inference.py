@@ -15,9 +15,11 @@ Query params del listado:
   limit    int  (defecto 20, max 100)
   type     "TTS" | "VC"   (filtro por infer_type)
   status   "pending" | "processing" | "completed" | "error"
+  search   texto  (filtro parcial por 'text', case-insensitive)
   sort     "asc" | "desc" por job_start_time (defecto desc)
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -70,6 +72,7 @@ def list_inferences(
     type: str | None = Query(None, pattern="^(TTS|VC)$"),
     status: str | None = Query(None, pattern="^(pending|processing|completed|error)$"),
     sort: str = Query("desc", pattern="^(asc|desc)$"),
+    search: str | None = Query(None, min_length=1, max_length=200),
 ):
     user_id = request.state.user_id
     query = {}
@@ -77,6 +80,8 @@ def list_inferences(
         query["infer_type"] = type
     if status:
         query["status"] = status
+    if search:
+        query["text"] = {"$regex": re.escape(search), "$options": "i"}
     if user_id:
         query["infer_propietary"] = user_id
 

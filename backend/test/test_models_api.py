@@ -94,3 +94,30 @@ class TestModels:
         assert p1["total"] == p2["total"]
         assert not ({i["models_id"] for i in p1["items"]}
                     & {i["models_id"] for i in p2["items"]})
+
+    def test_search_by_name(self, api_server):
+        res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                        params={"search": "japones"}, timeout=10)
+        assert res.status_code == 200
+        items = res.json()["items"]
+        assert len(items) >= 4  # 5 voces jp (alpha/gongitsune/nezumi/tebukuro/kumo)
+        assert all("japones" in i["name"].lower() for i in items)
+
+    def test_search_case_insensitive(self, api_server):
+        a = httpx.get(f"{api_server}/models", headers=HEADERS,
+                      params={"search": "JAPONES"}, timeout=10).json()
+        b = httpx.get(f"{api_server}/models", headers=HEADERS,
+                      params={"search": "japones"}, timeout=10).json()
+        assert a["total"] == b["total"] > 0
+
+    def test_search_regex_injected_is_literal(self, api_server):
+        """Caracteres regex en 'search' no deben romper ni inyectar."""
+        res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                        params={"search": "a.*z"}, timeout=10)
+        assert res.status_code == 200
+        assert res.json()["total"] == 0  # nada se llama literal 'a.*z'
+
+    def test_search_empty_422(self, api_server):
+        res = httpx.get(f"{api_server}/models", headers=HEADERS,
+                        params={"search": ""}, timeout=10)
+        assert res.status_code == 422

@@ -13,8 +13,11 @@ Query params del listado:
   limit    int  (defecto 20, max 100)
   type     "TTS" | "VC"   (filtro por model_type)
   status   "pending" | "processing" | "completed" | "error"
+  search   texto  (filtro parcial por 'name', case-insensitive)
   sort     "asc" | "desc" por name (defecto asc)
 """
+
+import re
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
@@ -57,6 +60,7 @@ def list_models(
     type: str | None = Query(None, pattern="^(TTS|VC)$"),
     status: str | None = Query(None, pattern="^(pending|processing|completed|error)$"),
     sort: str = Query("asc", pattern="^(asc|desc)$"),
+    search: str | None = Query(None, min_length=1, max_length=64),
 ):
     query = {
         "$or": [
@@ -68,6 +72,8 @@ def list_models(
         query["model_type"] = type
     if status:
         query["status"] = status
+    if search:
+        query["name"] = {"$regex": re.escape(search), "$options": "i"}
 
     total = db.count("models", query)
     order = 1 if sort == "asc" else -1

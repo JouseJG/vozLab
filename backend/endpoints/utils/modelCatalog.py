@@ -18,12 +18,13 @@ from datetime import datetime, timezone
 
 HF_REPO = "hexgrad/Kokoro-82M"
 
-# ISO 639-1 -> nombre del idioma en espanol
+# ISO 639-1 -> nombre del idioma en espanol (sin tildes: los nombres de voz
+# son ASCII y la busqueda del GET /models usa regex 'i' literal)
 LANG_NAMES = {
     "a": "Ingles americano", "b": "Ingles britanico", "e": "Espanol",
     "f": "Frances", "h": "Hindi", "i": "Italiano", "j": "Japones",
-    "o": "Portugues brasileno", "p": "Polaco", "r": "Ruso",
-    "s": "Neerlandes", "z": "Chino mandarín", "d": "Aleman",
+    "o": "Portugues", "p": "Polaco", "r": "Ruso",
+    "s": "Neerlandes", "z": "Chino", "d": "Aleman",
 }
 
 GENDER_NAMES = {"f": "Mujer", "m": "Hombre"}
