@@ -10,7 +10,7 @@ services:
     networks: [vozlab]
 
   minio:
-    image: minio/minio
+    image: pgsty/minio:latest
     container_name: vozlab-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
