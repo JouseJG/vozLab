@@ -54,7 +54,6 @@ class TTSRequest(BaseModel):
     split: str = Field("+p")
     phonemes: Optional[str] = None
     pitch_shift: float = Field(0.0, ge=-5, le=5)
-    vektor: Optional[str] = None
 
 
 def _encode_audio(audio, sr: int) -> bytes:
