@@ -1,0 +1,226 @@
+<section class="entrenar">
+  <a routerLink="/modelos" class="migaja">
+    <i class="ph ph-caret-left" aria-hidden="true"></i> Modelos / Entrenar
+  </a>
+
+  <header class="hero">
+    <h1>Entrena tu propio modelo</h1>
+    <p>
+      @switch (modo()) {
+        @case ('voz') {
+          Crea un modelo de síntesis con tu propia voz y tus transcripciones.
+        }
+        @case ('idioma') {
+          Añade un idioma nuevo al motor de síntesis.
+        }
+        @case ('vc') {
+          Crea un modelo de conversión con tus propias muestras de voz.
+        }
+      }
+    </p>
+  </header>
+
+  <div class="modos">
+    <button
+      type="button"
+      class="modo"
+      [class.activo]="modo() === 'voz'"
+      (click)="alternarModo('voz')"
+    >
+      Voz
+      <span class="chip">TTS</span>
+    </button>
+    <button
+      type="button"
+      class="modo"
+      [class.activo]="modo() === 'idioma'"
+      (click)="alternarModo('idioma')"
+    >
+      Idioma
+      <span class="chip">TTS</span>
+    </button>
+    <button
+      type="button"
+      class="modo"
+      [class.activo]="modo() === 'vc'"
+      (click)="alternarModo('vc')"
+    >
+      Voz a voz
+      <span class="chip">VC</span>
+    </button>
+  </div>
+
+  <div class="tarjeta">
+    <div class="campos">
+      <label class="campo">
+        <span>Nombre del modelo</span>
+        <input
+          type="text"
+          [placeholder]="modo() === 'vc' ? 'Mi voz - v3' : 'Luna v2'"
+          [ngModel]="nombre()"
+          (ngModelChange)="nombre.set($event)"
+        />
+      </label>
+
+      @if (modo() === 'voz') {
+        <label class="campo">
+          <span>Modelo base</span>
+          <div class="select-caja">
+            <select
+              [ngModel]="modeloBase()"
+              (ngModelChange)="modeloBase.set($event)"
+            >
+              <option value="">
+                {{ modo() === 'vc' ? 'Selecciona un modelo VC' : 'Selecciona un modelo TTS' }}
+              </option>
+              @for (m of modo() === 'vc' ? modelosVC() : modelosTTS(); track m.models_id) {
+                <option [value]="m.models_id">{{ m.name }}</option>
+              }
+            </select>
+            <i class="ph ph-caret-down" aria-hidden="true"></i>
+          </div>
+        </label>
+      } @else {
+        <label class="campo">
+          <span>Idioma</span>
+          <div class="select-caja">
+            <select
+              [ngModel]="idioma()"
+              (ngModelChange)="idioma.set($event)"
+            >
+              <option value="">Selecciona un idioma</option>
+              @for (idi of idiomas; track idi.codigo) {
+                <option [value]="idi.codigo">{{ idi.nombre }}</option>
+              }
+            </select>
+            <i class="ph ph-caret-down" aria-hidden="true"></i>
+          </div>
+        </label>
+      }
+    </div>
+
+    <p class="etiqueta-bloque">
+      {{ modo() === 'vc' ? 'Muestras de voz' : 'Datos de entrenamiento' }}
+    </p>
+
+    <div class="archivos">
+      @if (audio(); as a) {
+        <div class="archivo listo">
+          <i class="ph ph-microphone-stage icono" aria-hidden="true"></i>
+          <div class="info">
+            <p class="nombre">{{ a.nombre }}</p>
+            <p class="meta">{{ a.archivos }} audios · {{ a.minutos }} min de voz</p>
+          </div>
+          <i class="ph ph-check circle" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="cambiar"
+            (click)="limpiarAudios()"
+          >
+            Cambiar archivos
+          </button>
+        </div>
+      } @else {
+        <label class="archivo subir">
+          <i class="ph ph-upload-simple icono" aria-hidden="true"></i>
+          <div class="info">
+            <p class="nombre">
+              {{ modo() === 'vc' ? 'Sube tu ZIP o WAVs' : 'Sube tus audios' }}
+            </p>
+            <p class="meta">{{ ayuda[modo()][0] }}</p>
+          </div>
+          <input
+            type="file"
+            [accept]="modo() === 'vc' ? '.zip,audio/*' : 'audio/*'"
+            multiple
+            hidden
+            (change)="onAudios($event)"
+          />
+        </label>
+      }
+
+      @if (necesitaTranscripciones) {
+        @if (transcripciones(); as t) {
+          <div class="archivo listo">
+            <i class="ph ph-file-text icono" aria-hidden="true"></i>
+            <div class="info">
+              <p class="nombre">{{ t.nombre }}</p>
+              <p class="meta">{{ t.lineas }} transcripciones</p>
+            </div>
+            <i class="ph ph-check circle" aria-hidden="true"></i>
+            <button
+              type="button"
+              class="cambiar"
+              (click)="limpiarTranscripciones()"
+            >
+              Cambiar archivos
+            </button>
+          </div>
+        } @else {
+          <label class="archivo subir">
+            <i class="ph ph-file-text icono" aria-hidden="true"></i>
+            <div class="info">
+              <p class="nombre">Sube tus transcripciones</p>
+              <p class="meta">{{ ayuda[modo()][1] }}</p>
+            </div>
+            <input
+              type="file"
+              [accept]="modo() === 'voz' ? '.csv,.txt' : '.txt,.list'"
+              hidden
+              (change)="onTranscripciones($event)"
+            />
+          </label>
+        }
+      }
+    </div>
+
+    @if (modo() === 'vc') {
+      <p class="aviso">
+        Usa grabaciones limpias de una sola voz, sin música de fondo.
+      </p>
+    }
+
+    <button type="button" class="ajustes-cabecera" (click)="toggleAjustes()">
+      Ajustes de entrenamiento
+      <i
+        class="ph"
+        [class.ph-caret-down]="!ajustesAbiertos()"
+        [class.ph-caret-up]="ajustesAbiertos()"
+        aria-hidden="true"
+      ></i>
+    </button>
+
+    @if (ajustesAbiertos()) {
+      <div class="ajustes">
+        <label>
+          <span>Pasos <em>{{ pasos() }}</em></span>
+          <input
+            type="range"
+            min="1000"
+            max="10000"
+            step="500"
+            [ngModel]="pasos()"
+            (ngModelChange)="pasos.set($event)"
+          />
+        </label>
+      </div>
+    }
+
+    <hr class="separador" />
+
+    <div class="pie">
+      <button type="button" class="cancelar" (click)="cancelar()">Cancelar</button>
+      <button
+        type="button"
+        class="iniciar"
+        [disabled]="!formularioValido"
+        (click)="iniciar()"
+      >
+        Iniciar entrenamiento
+        <i class="ph ph-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <p class="seguimiento">Podrás seguir el progreso desde Modelos.</p>
+  </div>
+</section>
