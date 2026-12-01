@@ -21,6 +21,8 @@ from endpoints.utils.limiter import limiter
 from endpoints.post_inference_tts import router as post_tts
 from endpoints.get_inference import router as get_inference
 from endpoints.get_models import router as get_models
+from endpoints.post_user import router as post_user
+from endpoints.get_users import router as get_users
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -43,6 +45,8 @@ async def validate_api_key(request: Request, call_next):
             return JSONResponse(status_code=403, content={"message": "Forbidden"})
 
         request.state.user_id = apikey_doc["user_id"]
+        user_doc = db.find("users", {"users_id": apikey_doc["user_id"]})
+        request.state.is_admin = bool(user_doc and user_doc.get("is_admin"))
     except Exception:
         return JSONResponse(status_code=403, content={"message": "Forbidden"})
 
@@ -82,6 +86,8 @@ async def validate_api_key(request: Request, call_next):
 app.include_router(post_tts)
 app.include_router(get_inference)
 app.include_router(get_models)
+app.include_router(post_user)
+app.include_router(get_users)
 
 if __name__ == "__main__":
     import uvicorn
