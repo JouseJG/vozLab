@@ -7,7 +7,7 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Observable, map, tap, throwError } from 'rxjs';
+import { Observable, tap, throwError } from 'rxjs';
 
 const CLAVE = 'vozlab.api_key';
 
@@ -114,10 +114,24 @@ export interface Ajustes {
   pitch_shift: number;
 }
 
+export interface AjustesVC {
+  indexRate: number;
+  rmsMixRate: number;
+  filterRadius: number;
+}
+
+export interface EntrenoResponse {
+  models_id: string;
+  trains_id: string;
+  status: string;
+  job_start_time?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly base = '/api';
   private readonly http = inject(HttpClient);
+  private _pendiente: string | null = null;
 
   readonly autorizados = signal(false);
   readonly modelos = signal<Modelo[]>([]);
@@ -125,16 +139,16 @@ export class ApiService {
   readonly ultimoAudio = signal<InferResponse | null>(null);
   readonly error = signal<string | null>(null);
   readonly modeloSeleccionado = signal<Modelo | null>(null);
+  readonly entreno = signal<EntrenoResponse | null>(null);
 
   readonly tieneClave = computed(() => !!apiKey());
 
-  private _pendiente: string | null = null;
-
   constructor() {
-    const modelos = this.modelos;
     effect(() => {
       if (!this._pendiente) return;
-      const encontrado = modelos().find((m) => m.models_id === this._pendiente);
+      const encontrado = this.modelos().find(
+        (m) => m.models_id === this._pendiente,
+      );
       if (encontrado) {
         this.modeloSeleccionado.set(encontrado);
       }
@@ -248,10 +262,28 @@ export class ApiService {
     return this.http.get<InferResponse>(`${this.base}/inference/${id}`);
   }
 
+  getModelo(id: string) {
+    return this.http.get<Modelo>(`${this.base}/models/${id}`);
+  }
+
+  sintetizar(text: string, modelId: string, ajustes: Ajustes): void {
+    this.error.set(null);
+    this.http
+      .post<InferResponse>(`${this.base}/inference_tts`, {
+        text,
+        model_id: modelId,
+        ...ajustes,
+      })
+      .subscribe({
+        next: (res) => this.poll(res.infers_id),
+        error: (err) => this.error.set(this.mensajeError(err)),
+      });
+  }
+
   convertirVoz(
     fichero: File,
     modelId: string,
-    ajustes: { indexRate: number; rmsMixRate: number; filterRadius: number },
+    ajustes: AjustesVC,
   ): void {
     this.error.set(null);
     const datos = new FormData();
@@ -269,31 +301,106 @@ export class ApiService {
       });
   }
 
-  sintetizar(text: string, modelId: string, ajustes: Ajustes): void {
-    this.error.set(null);
+  entrenarVoz(opciones: {
+    nombre: string;
+    ficheros: File[];
+    initVoice: string;
+    steps: number;
+    adv: boolean;
+  }): void {
+    const datos = new FormData();
+    for (const f of opciones.ficheros) {
+      datos.append('dataset', f, f.name);
+    }
+    const params = new HttpParams()
+      .set('name', opciones.nombre)
+      .set('initVoice', opciones.initVoice)
+      .set('steps', String(opciones.steps))
+      .set('adv', String(opciones.adv));
     this.http
-      .post<InferResponse>(`${this.base}/inference_tts`, {
-        text,
-        model_id: modelId,
-        ...ajustes,
-      })
+      .post<EntrenoResponse>(`${this.base}/train_voice`, datos, { params })
       .subscribe({
-        next: (res) => this.poll(res.infers_id),
+        next: (res) => this.seguirEntreno(res),
         error: (err) => this.error.set(this.mensajeError(err)),
       });
   }
 
-  pararPoll(): void {
-    this._cancelar = true;
+  entrenarIdioma(opciones: {
+    nombre: string;
+    lang: string;
+    langName: string;
+    wavs: File[];
+    transcripciones: File;
+  }): void {
+    const datos = new FormData();
+    for (const f of opciones.wavs) {
+      datos.append('dataset', f, f.name);
+    }
+    datos.append('textFile', opciones.transcripciones, opciones.transcripciones.name);
+    const params = new HttpParams()
+      .set('name', opciones.nombre)
+      .set('lang', opciones.lang)
+      .set('langName', opciones.langName);
+    this.http
+      .post<EntrenoResponse>(`${this.base}/train_language`, datos, { params })
+      .subscribe({
+        next: (res) => this.seguirEntreno(res),
+        error: (err) => this.error.set(this.mensajeError(err)),
+      });
   }
 
-  private _cancelar = false;
+  entrenarVC(opciones: {
+    nombre: string;
+    ficheros: File[];
+    epochs: number;
+    batchSize: number;
+    sampleRate: string;
+  }): void {
+    const datos = new FormData();
+    for (const f of opciones.ficheros) {
+      datos.append('dataset', f, f.name);
+    }
+    const params = new HttpParams()
+      .set('name', opciones.nombre)
+      .set('epochs', String(opciones.epochs))
+      .set('batchSize', String(opciones.batchSize))
+      .set('sampleRate', opciones.sampleRate);
+    this.http
+      .post<EntrenoResponse>(`${this.base}/train_vc`, datos, { params })
+      .subscribe({
+        next: (res) => this.seguirEntreno(res),
+        error: (err) => this.error.set(this.mensajeError(err)),
+      });
+  }
+
+  private seguirEntreno(res: EntrenoResponse): void {
+    this.entreno.set(res);
+    this.pollEntreno(res.models_id);
+  }
+
+  private pollEntreno(modelsId: string, intento = 0): void {
+    if (intento > 2000) return;
+    setTimeout(() => {
+      this.getModelo(modelsId).subscribe({
+        next: (modelo) => {
+          if (modelo.status === 'completed') {
+            this.modelos.update((prev) => [modelo, ...prev]);
+            this.entreno.update((e) => (e ? { ...e, status: 'completed' } : e));
+          } else if (modelo.status === 'error') {
+            this.entreno.update((e) => (e ? { ...e, status: 'error' } : e));
+          } else {
+            this.entreno.update((e) =>
+              e ? { ...e, status: modelo.status } : e,
+            );
+            this.pollEntreno(modelsId, intento + 1);
+          }
+        },
+        error: () => this.pollEntreno(modelsId, intento + 1),
+      });
+    }, 3000);
+  }
 
   private poll(infersId: string, intento = 0): void {
-    if (this._cancelar) {
-      this._cancelar = false;
-      return;
-    }
     if (intento > 80) {
       this.error.set('La síntesis ha tardado demasiado.');
       return;
