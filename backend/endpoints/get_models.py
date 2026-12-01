@@ -56,7 +56,6 @@ def get_model(request: Request, models_id: str):
                 "name": train.get("name"),
                 "model_type": train.get("infer_type"),
                 "is_public": bool(train.get("is_public")),
-                "lang": None,
                 "status": train.get("status"),
             }
         raise HTTPException(404, "modelo no encontrado")

@@ -21,7 +21,6 @@ from endpoints.utils.limiter import limiter
 from endpoints.post_inference_tts import router as post_tts
 from endpoints.post_inference_vc import router as post_vc
 from endpoints.post_train_vc import router as post_train_vc
-from endpoints.post_train_tts import router as post_train_voice
 from endpoints.get_inference import router as get_inference
 from endpoints.get_models import router as get_models
 from endpoints.post_user import router as post_user
@@ -89,7 +88,6 @@ async def validate_api_key(request: Request, call_next):
 app.include_router(post_tts)
 app.include_router(post_vc)
 app.include_router(post_train_vc)
-app.include_router(post_train_voice)
 app.include_router(get_inference)
 app.include_router(get_models)
 app.include_router(post_user)
