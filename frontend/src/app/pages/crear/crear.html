@@ -260,7 +260,7 @@
         </button>
         <div class="info">
           <p class="titulo">{{ tituloAudio() }}</p>
-          <p class="meta">{{ modeloActual()?.name }} · {{ modeloActual()?.lang }}</p>
+          <p class="meta">{{ audio.model_name ?? 'Modelo desconocido' }} · {{ audio.infer_type }}</p>
         </div>
         <audio controls [src]="audio.file_url"></audio>
         <div class="acciones">

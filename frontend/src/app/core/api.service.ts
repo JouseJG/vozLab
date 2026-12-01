@@ -66,6 +66,7 @@ export interface InferResponse {
   infer_type: string;
   status: string;
   text?: string | null;
+  model_name?: string | null;
   file_url?: string | null;
   job_start_time?: string;
   job_end_time?: string;

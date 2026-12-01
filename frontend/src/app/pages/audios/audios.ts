@@ -157,10 +157,7 @@ export class Audios {
   }
 
   protected modelo(audio: InferResponse): string {
-    const disponibles = this.api
-      .modelos()
-      .filter((m) => m.model_type === audio.infer_type);
-    return disponibles[0]?.name ?? 'Kokoro';
+    return audio.model_name ?? '—';
   }
 
   protected creado(texto?: string): string {
