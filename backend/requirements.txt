@@ -34,3 +34,9 @@ pymongo
 minio
 pydub
 slowapi
+python-multipart
+
+# Worker VC (RVC-core): praat-parselmouth y setuptools<70 (pkg_resources)
+# torch/torchaudio/faiss-cpu se instalan del index CPU de PyTorch (ver Dockerfile)
+praat-parselmouth
+setuptools<70

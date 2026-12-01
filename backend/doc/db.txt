@@ -40,6 +40,7 @@ Table infers{
   models_id uuid
   status varchar
   file_url varchar
+  source_file_url varchar  // solo VC: audio de entrada (minio://)
   text varchar
   options json
   worker_id varchar

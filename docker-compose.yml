@@ -69,6 +69,28 @@ services:
     deploy:
       replicas: 2
 
+  worker-vc:
+    build: ./backend
+    restart: unless-stopped
+    command: python3 -m workers.vc_worker
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: vozlab
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: vozlab
+      MINIO_SECURE: "false"
+      WORKER_STALE_SECONDS: "1800"
+      WORKER_MAX_RETRIES: "2"
+      WORKER_POLL_MS: "100"
+    depends_on:
+      - mongo
+      - minio
+    volumes:
+      - kokoro_cache:/root/.cache/huggingface
+    networks: [vozlab]
+
 volumes:
   mongo_data:
   minio_data:

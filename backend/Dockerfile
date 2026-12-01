@@ -11,12 +11,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     espeak-ng libsndfile1 ffmpeg git \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir espeak-ng libsndfile1 torch torchaudio --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt \
-    && pip3 install uv \
-    && git clone --depth 1 https://github.com/JouseJG/RVC-core \
+RUN git clone --depth 1 https://github.com/JouseJG/RVC-core \
     && git clone --depth 1 https://github.com/hidude562/kokoro-finetune \
     && git clone --recurse-submodules --depth 1 https://github.com/semidark/kikiri-tts \
+    && pip install --no-cache-dir espeak-ng libsndfile1 torch torchaudio --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir -r RVC-core/assets/requirements.txt \
+    && pip install uv \
     && mv kikiri-tts tts-core/kikiri-tts/ \
     && mv kokoro-finetune tts-core/kokoro-finetune/ \
     && cd tts-core/kikiri-tts && uv sync \
