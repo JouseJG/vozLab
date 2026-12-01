@@ -14,6 +14,7 @@ Igual que el worker VC:
 import argparse
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -42,6 +43,40 @@ PRETRAINED = {
 }
 
 
+def _run_train(model_name: str, opts: dict, version: str, sr: str,
+               epochs: int, save_every: int, batch_size: int,
+               pitch: bool) -> None:
+    """Lanza rvc/train/train.py directamente (RVC-core no se parchea: su
+    run_train pasa -pg/-pd vacios y no permitia usar pesos pretrain).
+
+    model_name: nombre del experimento; train.py resuelve logs/{model_name}
+    a partir del CWD (RVC-core), igual que hace utils_training.
+    """
+    pretrain = PRETRAINED.get((version, sr, pitch), ("", ""))
+    cmd = [
+        sys.executable, os.path.join("rvc", "train", "train.py"),
+        "-se", str(save_every),
+        "-te", str(epochs),
+        "-pg", pretrain[0],
+        "-pd", pretrain[1],
+        "-sr", sr,
+        "-bs", str(batch_size),
+        "-g", "0",
+        "-e", model_name,
+        "-v", version,
+        "-l", "1",
+        "-c", "0",
+        "-sw", "1",
+        "-f0", "1" if pitch else "0",
+        "-od", "1",
+        "-ot", "50",
+    ]
+    subprocess.run(cmd, check=True)
+    from utils_training import create_index
+
+    create_index(model_name, version)
+
+
 def _extract_dataset(doc: dict, dest: Path) -> int:
     """Descarga los wavs del dataset a dest. Devuelve cuantos hay."""
     for url in doc.get("dataset_urls", []):
@@ -68,7 +103,7 @@ def _latest(glob_dir: Path, pattern: str) -> Path | None:
 
 def process_job(doc: dict) -> dict:
     os.chdir(RVC_CORE)
-    from utils_training import training_preprocess, training_extract, run_train
+    from utils_training import training_preprocess, training_extract
 
     opts = doc.get("options", {}) or {}
     name = doc["trains_id"][:8]
@@ -92,17 +127,8 @@ def process_job(doc: dict) -> dict:
         training_extract(name, rvc_version=version, f0method=f0method,
                          sampling_rate=sr)
 
-        pretrain = PRETRAINED.get((version, sr, pitch))
-        run_kwargs = dict(
-            total_epoch=epochs, save_every_epoch=save_every,
-            sampling_rate=sr, batch_size=batch_size, gpu="0",
-            save_only_latest=True, save_every_weights=True,
-            pitch_guidance=pitch, rvc_version=version,
-        )
-        if pretrain:
-            run_kwargs.update(pretrainG=str(RVC_CORE / pretrain[0]),
-                              pretrainD=str(RVC_CORE / pretrain[1]))
-        run_train(name, **run_kwargs)
+        _run_train(name, opts, version, sr,
+                   epochs, save_every, batch_size, pitch)
 
         model_dir = RVC_CORE / "logs" / name
         pth = _latest(model_dir, f"{name}_*e_*s.pth")

@@ -211,7 +211,7 @@ class TestGetEndpoints:
 
         res = httpx.get(f"{api_server}/inference", headers=HEADERS,
                         params={"type": "VC"}, timeout=10)
-        assert res.json()["items"] == []  # de momento no hay jobs VC
+        assert all(i["infer_type"] == "VC" for i in res.json()["items"])
 
     def test_list_bad_params_422(self, api_server):
         for params in ({"page": 0}, {"limit": 0}, {"limit": 101},

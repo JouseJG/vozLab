@@ -54,7 +54,7 @@ class TestModels:
 
         res = httpx.get(f"{api_server}/models", headers=HEADERS,
                         params={"type": "VC"}, timeout=10)
-        assert res.json()["items"] == []
+        assert all(i["model_type"] == "VC" for i in res.json()["items"])
 
     def test_filter_bad_type_422(self, api_server):
         res = httpx.get(f"{api_server}/models", headers=HEADERS,
