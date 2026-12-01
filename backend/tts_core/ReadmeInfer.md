@@ -17,13 +17,13 @@ GPU opcional (inferencia en ~0.3x realtime en CPU, más rápido en CUDA).
 
 ```bash
 # texto -> wav con una voz stock
-python infer.py -t "Hola, esto es VozLab" -v af_sara -o saludo.wav
+python infer.py -t "Hola, esto es VozLab" -v af_heart -o saludo.wav
 
 # voz británica, más lenta
 python infer.py -t "Good morning" -v bf_sara --speed 0.9 -o out/
 
 # varias voces a la vez (batch)
-python infer.py -t "Prueba" -v af_sara,bf_ema -o out/
+python infer.py -t "Prueba" -v af_heart,bf_emma -o out/
 
 # con voz entrenada por ti (voice card)
 python infer.py -t "Hola" -v export/mi_voz -o hola.wav
@@ -50,7 +50,7 @@ audio, sr = synthesize(
 
 | Tipo | Ejemplo | Notas |
 |------|---------|-------|
-| Stock | `af_sara`, `bf_ema`, `af_heart` | idioma deducido del prefijo |
+| Stock | `af_heart`, `bf_emma`, `af_heart` | idioma deducido del prefijo |
 | Voice card | `export/mi_voz/` | carpeta con `voice.pt` + `voice.json` |
 | `.pt` suelto | `runs/x/spk0.pt` | idioma `a` por defecto |
 
@@ -65,7 +65,7 @@ audio, sr = synthesize(
 
 | Código | Idioma | Voz stock tipo |
 |--------|------------------------|----------------|
-| `a` | Inglés (EE.UU.) | `af_sara` |
+| `a` | Inglés (EE.UU.) | `af_heart` |
 | `b` | Inglés (británico) | `bf_voira` |
 | `e` | Español | — (entrenada) |
 | `f` | Francés | `ff_sara` |
@@ -96,7 +96,8 @@ audio, sr = synthesize(
 - UI: `select` con las 4 opciones + ayuda
 - Regla: textos >~400 palabras → `"+punc"` o `"+p"`; respuestas cortas → `"+p"`.
 
-### vektor — estilo fino
+### vektor — estilo fino (solo CLI / uso local de la librería)
+- **No forma parte de la API** (`POST /inference_tts`): no se expone a clientes.
 - Tensor/lista `[510, 256]` (float). Sustituye el voicepack de la voz.
 - Nota: en Kokoro oficial "estilo" y "voz" son el mismo tensor; esto permite
   partir de una voz y mutarla (o vectors generados por IA).
@@ -120,7 +121,7 @@ audio, sr = synthesize(
 
 | Resultado | Parámetros |
 |-----------|------------|
-| Voz stock "normal" | `-v af_sara` |
+| Voz stock "normal" | `-v af_heart` |
 | Más dramática/lenta | `--speed 0.85 --pitch -1.5` |
 | Noticiar (agudo-rápido) | `--speed 1.1 --pitch 1.0 --split "+punc"` |
 | Audiolibro | `--split "+punc"` + voz `b*` + `speed 0.95` |
@@ -128,21 +129,26 @@ audio, sr = synthesize(
 | Pronunciar "Tesla" raro | `--phonemes "tˈesla"` |
 | Clon entrenado "más grave" | voz entrenada + `--vektor grave.pt` |
 | Largar respuesta bien | `--split "+p"` (default) |
-| Mismo texto 3 voces | `-v af_sara,bf_ema,jf_...` `-o out/` |
+| Mismo texto 3 voces | `-v af_heart,bf_emma,jf_...` `-o out/` |
 
-## 6. API sugerida (para tu backend)
+## 6. API (POST /inference_tts)
 
 ```
-POST /tts
+POST /inference_tts
 {
   "text": "...",
-  "voice": "mi_voz",          // id de la DB -> Path(card)
-  "options": { "speed": 1, "split": "+p", "pitch_shift": 0 }
+  "model_id": "mask-uuid",    // mascara del modelo (coleccion models)
+  "speed": 1.0,               // 0.5-2.0 (opcional)
+  "split": "+p",              // opcional
+  "phonemes": null,           // opcional: IPA bypass G2P
+  "pitch_shift": 0.0          // opcional: -5..+5
 }
--> audio/wav 24 kHz
+-> { "infers_id": "mask-uuid", "status": "pending", ... }
 ```
-- `vektor` y `phonemes` solo si `voice` lo permite / usuario avanzado.
-- El frontend lista voces (con `language` para mostrar bandera).
+
+- `vektor` **NO** es parámetro de la API: es solo del CLI/librería local.
+- El frontend lista voces via `GET /models` (`name`, `lang`, `model_type`).
+- Descarga: `GET /inference/{infers_id}` devuelve `file_url` (presigned, 5h).
 
 ## 7. Notas de producción
 
@@ -155,8 +161,8 @@ POST /tts
 ## 8. Pruebas rápidas
 
 ```bash
-python infer.py -t "Prueba de sintesis" -v af_sara -o out/prueba.wav
-python infer.py -t "Prueba" -v af_sara --pitch 2 --speed 1.1 -o out/p2s11.wav
-python infer.py -t "" -v af_sara --phonemes "pɾˈueba" -o out/fonemos.wav
-python infer.py -t "Linea 1\n\nLinea 2" -v af_sara --split "+p" -o out/split_p.wav
+python infer.py -t "Prueba de sintesis" -v af_heart -o out/prueba.wav
+python infer.py -t "Prueba" -v af_heart --pitch 2 --speed 1.1 -o out/p2s11.wav
+python infer.py -t "" -v af_heart --phonemes "pɾˈueba" -o out/fonemos.wav
+python infer.py -t "Linea 1\n\nLinea 2" -v af_heart --split "+p" -o out/split_p.wav
 ```

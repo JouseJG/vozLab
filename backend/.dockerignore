@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.pt
+*.pth
+*.wav
+kokoro-finetune/
+kikiri-tts/
+RVC-core/
+*.egg-info/
+.env

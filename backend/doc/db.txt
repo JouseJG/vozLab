@@ -1,0 +1,86 @@
+Enum type{
+  TTS
+  VC
+}
+
+Table models{
+  models_id uuid
+  name varchar
+  model_type type 
+  model_propietary uuid
+
+  file_tts_url varchar
+  file_vc_model_url varchar
+  file_vc_index_url varchar
+  file_vc_train_index_url varchar
+
+  is_public bool
+  status varchar
+
+  job_start_time data
+  job_end_time data
+}
+
+Table users{
+  users_id uudi
+  email varchar [not null, unique]
+  name varchar [not null]
+  is_admin bool [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  passwordHash hash
+  passwordSalt hash
+
+}
+
+Table infers{
+  infers_id uudi
+  infer_type type 
+  infer_propietary uuid
+  models_id uuid
+  status varchar
+  file_url varchar
+  source_file_url varchar  // solo VC: audio de entrada (minio://)
+  text varchar
+  options json
+  worker_id varchar
+  job_retries int
+  job_start_time data
+  job_end_time data
+}
+
+// Cola FIFO sobre infers (status: pending -> processing -> completed|error)
+// Index: { status: 1, job_start_time: 1 } (partial: status == "pending")
+// claim_next(): findOneAndUpdate atomico FIFO por job_start_time (entrada en cola)
+// reclaim_stale(): processing antiguos -> pending (+1 retry) o error
+
+Table masks{
+  masks_id uuid [pk]
+  object_id uuid
+}
+
+Table api_keys{
+  key hex_20b [pk]
+  user_id uuid
+}
+
+Table log_requests {
+  request_id uuid [pk]
+  user_id uuid
+  method varchar
+  endpoint varchar
+  request_data data
+  http_code int
+  response_time int
+}
+
+//masks ref
+Ref: infers.infers_id - masks.object_id
+Ref: models.models_id - masks.object_id
+Ref: users.users_id - masks.object_id
+
+//users ref
+Ref: api_keys.user_id > users.users_id
+Ref: log_requests.user_id > users.users_id
+Ref: infers.infer_propietary > users.users_id
+Ref: models.model_propietary > users.users_id
