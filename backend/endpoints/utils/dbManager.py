@@ -83,10 +83,11 @@ class DBManager:
         return doc["masks_id"]
 
     # ------------------------------------------------------------------
-    # Cola FIFO (sobre 'infers' con status pending/processing)
+    # Cola FIFO (sobre 'infers'/'trains' con status pending/processing)
     # ------------------------------------------------------------------
     def claim_next(self, collection: str, worker_id: str,
-                   types: tuple = ("TTS", "VC")) -> dict | None:
+                   types: tuple = ("TTS", "VC"),
+                   id_field: str = "infers_id") -> dict | None:
         """Pilla el job pendiente mas antiguo (FIFO) de forma atomica.
 
         El orden se marca por el momento de entrada en cola: no hay que
@@ -106,19 +107,15 @@ class DBManager:
             return_document=ReturnDocument.AFTER,
         )
 
-    def finish(self, collection: str, infers_id: str, status: str,
-               fields: dict | None = None) -> int:
-        """Cierra un job: completed|error + campos extra (file_url...).
-
-        job_start_time: si es None (job en cola) lo pone ahora si es completed;
-        si viene de un worker, lo deja intacto (ya lo puso el claim).
-        """
+    def finish(self, collection: str, job_id: str, status: str,
+               fields: dict | None = None,
+               id_field: str = "infers_id") -> int:
+        """Cierra un job: completed|error + campos extra (file_url...)."""
         from datetime import datetime, timezone
 
         update = {"status": status, "job_end_time": datetime.now(timezone.utc)}
         update.update(fields or {})
-        return self.update(collection, {"infers_id": infers_id}, update)
-
+        return self.update(collection, {id_field: job_id}, update)
     def reclaim_stale(self, collection: str, stale_seconds: int,
                       max_retries: int) -> int:
         """Reintegra jobs 'processing' de workers muertos (job_start_time viejo)."""

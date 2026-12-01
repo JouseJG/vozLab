@@ -46,7 +46,8 @@ def _shutdown(sig, _frame):
 
 
 def run(process_job: Callable[[dict], dict | None],
-        types: Iterable[str], limit: int | None = None) -> None:
+        types: Iterable[str], limit: int | None = None,
+        collection: str = COLLECTION, id_field: str = "infers_id") -> None:
     """Bucle principal. process_job devuelve campos extra para el finish."""
     if threading.current_thread() is threading.main_thread():
         signal.signal(signal.SIGTERM, _shutdown)
@@ -54,27 +55,28 @@ def run(process_job: Callable[[dict], dict | None],
 
     types = tuple(types)
     done = 0
-    print(f"[{WORKER_ID}] escuchando {types} "
+    print(f"[{WORKER_ID}] escuchando {types} en {collection} "
           f"(stale={STALE_SECONDS}s poll={POLL_MS}ms)")
 
     while RUNNING and (limit is None or done < limit):
-        stale = db.reclaim_stale(COLLECTION, STALE_SECONDS, MAX_RETRIES)
+        stale = db.reclaim_stale(collection, STALE_SECONDS, MAX_RETRIES)
         if stale:
             print(f"[{WORKER_ID}] reencolados: {stale}")
 
-        job = db.claim_next(COLLECTION, WORKER_ID, types)
+        job = db.claim_next(collection, WORKER_ID, types, id_field=id_field)
         if not job:
             time.sleep(POLL_MS / 1000.0)
             continue
 
-        print(f"[{WORKER_ID}] job {job['infers_id']} ({job['infer_type']})")
+        job_id = job[id_field]
+        print(f"[{WORKER_ID}] job {job_id} ({job['infer_type']})")
         try:
             extra = process_job(job) or {}
-            db.finish(COLLECTION, job["infers_id"], "completed", extra)
+            db.finish(collection, job_id, "completed", extra, id_field=id_field)
             done += 1
         except Exception as exc:
-            db.finish(COLLECTION, job["infers_id"], "error",
-                      {"file_url": f"error: {exc}"})
-            print(f"[{WORKER_ID}] job {job['infers_id']} fallo: {exc}")
+            db.finish(collection, job_id, "error",
+                      {"file_url": f"error: {exc}"}, id_field=id_field)
+            print(f"[{WORKER_ID}] job {job_id} fallo: {exc}")
 
     print(f"[{WORKER_ID}] parado tras {done} job(s)")

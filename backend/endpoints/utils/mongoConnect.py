@@ -13,19 +13,21 @@ from pymongo.errors import CollectionInvalid, ConnectionFailure, OperationFailur
 MONGO_URI = lambda: os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 MONGO_DB = lambda: os.getenv("MONGO_DB", "vozlab")
 
-UNIQUE_FIELDS = ("models_id", "users_id", "infers_id", "masks_id", "object_id", "key")
+UNIQUE_FIELDS = ("models_id", "users_id", "infers_id", "trains_id", "masks_id", "object_id", "key")
 
 COLLECTIONS = {
     "models": [("models_id", 1)],
     "users": [("users_id", 1), ("email", 1)],
     "infers": [("infers_id", 1), ("job_start_time", -1)],
+    "trains": [("trains_id", 1), ("job_start_time", -1)],
     "masks": [("masks_id", 1), ("object_id", 1)],
     "api_keys": [("key", 1)],
     "log_requests": [("user_id", 1), ("endpoint", 1)],
 }
 
 # campos NO unicos de cada coleccion (el resto de *_id/clave son unicos)
-NON_UNIQUE_INDEX = {"log_requests": {"user_id", "endpoint"}, "infers": {"job_start_time"}}
+NON_UNIQUE_INDEX = {"log_requests": {"user_id", "endpoint"}, "infers": {"job_start_time"},
+                    "trains": {"job_start_time"}}
 
 
 class MongoConnector:
@@ -89,6 +91,12 @@ class MongoConnector:
     def _ensure_queue_index(collection, name: str) -> None:
         """Indices compuestos de soporte de cola/consultas."""
         if name == "infers":
+            collection.create_index(
+                [("status", 1), ("job_start_time", 1)],
+                name="queue_fifo",
+                partialFilterExpression={"status": "pending"},
+            )
+        elif name == "trains":
             collection.create_index(
                 [("status", 1), ("job_start_time", 1)],
                 name="queue_fifo",
