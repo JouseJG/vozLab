@@ -21,6 +21,7 @@
 
 html,
 body {
+  color-scheme: dark;
   height: 100%;
   margin: 0;
 }
