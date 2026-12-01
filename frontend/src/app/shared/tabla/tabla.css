@@ -109,6 +109,11 @@
   border-color: var(--rosa-acento);
 }
 
+.play.sonando {
+  border-color: var(--rosa-acento);
+  color: var(--rosa-claro);
+}
+
 .texto-celda {
   min-width: 0;
 }

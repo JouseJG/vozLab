@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   computed,
   inject,
@@ -19,6 +20,7 @@ import { Columna, TablaComponent } from '../../shared/tabla/tabla';
 })
 export class Audios {
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   protected readonly busqueda = signal('');
   protected readonly tipo = signal('');
@@ -31,6 +33,8 @@ export class Audios {
   protected readonly total = signal(0);
   protected readonly paginas = signal(1);
   protected readonly duraciones = signal<Record<string, string>>({});
+  protected readonly progreso = signal<Record<string, number>>({});
+  protected readonly segundos = signal<Record<string, number>>({});
 
   protected readonly tplAudio = viewChild<TemplateRef<{ $implicit: InferResponse }>>('tplAudio');
   protected readonly tplTipo = viewChild<TemplateRef<{ $implicit: InferResponse }>>('tplTipo');
@@ -74,6 +78,9 @@ export class Audios {
   protected readonly trackPorId = (audio: InferResponse): string =>
     audio.infers_id;
 
+  protected readonly estaSonando = (audio: InferResponse): boolean =>
+    this.idReproduciendo() === audio.infers_id;
+
   protected cargar(): void {
     this.cargando.set(true);
     this.api
@@ -114,6 +121,7 @@ export class Audios {
           ...prev,
           [audio.infers_id]: this.formatear(total),
         }));
+        this.segundos.update((prev) => ({ ...prev, [audio.infers_id]: total }));
       }
     });
   }
@@ -122,20 +130,88 @@ export class Audios {
     return this.duraciones()[audio.infers_id] ?? '—';
   }
 
+  private audioActual: HTMLAudioElement | null = null;
+  private idActual: string | null = null;
+  private raf = 0;
+
+  protected idReproduciendo = signal<string | null>(null);
+
   protected reproducir(audio: InferResponse): void {
-    if (audio.status !== 'completed') {
+    if (this.idActual === audio.infers_id && this.audioActual) {
+      if (this.audioActual.paused) {
+        this.reanudar(audio);
+      } else {
+        this.pararBucle();
+        this.audioActual.pause();
+        this.idReproduciendo.set(null);
+      }
+      return;
+    }
+
+    const lanzar = (url: string) => this.iniciar(audio, url);
+
+    if (audio.status !== 'completed' || !audio.file_url) {
       this.api.getInferencia(audio.infers_id).subscribe((fresca) => {
+        this.items.update((prev) =>
+          prev.map((i) => (i.infers_id === fresca.infers_id ? fresca : i)),
+        );
         if (fresca.file_url) {
-          new Audio(fresca.file_url).play();
-          this.items.update((prev) =>
-            prev.map((i) => (i.infers_id === fresca.infers_id ? fresca : i)),
-          );
+          lanzar(fresca.file_url);
         }
       });
       return;
     }
-    if (audio.file_url) {
-      new Audio(audio.file_url).play();
+    lanzar(audio.file_url);
+  }
+
+  private iniciar(audio: InferResponse, url: string): void {
+    const anterior = this.idActual;
+    if (anterior) {
+      this.progreso.update((prev) => ({ ...prev, [anterior]: 0 }));
+    }
+    this.pararBucle();
+    this.audioActual?.pause();
+    const elemento = new Audio(url);
+    elemento.addEventListener('ended', () => {
+      this.pararBucle();
+      this.progreso.update((prev) => ({ ...prev, [audio.infers_id]: 0 }));
+      if (this.audioActual === elemento) {
+        this.audioActual = null;
+        this.idActual = null;
+        this.idReproduciendo.set(null);
+      }
+    });
+    elemento.play();
+    this.audioActual = elemento;
+    this.idActual = audio.infers_id;
+    this.idReproduciendo.set(audio.infers_id);
+    this.raf = requestAnimationFrame(() => this.latir(audio, elemento));
+  }
+
+  private reanudar(audio: InferResponse): void {
+    const elemento = this.audioActual!;
+    this.pararBucle();
+    elemento.play();
+    this.idReproduciendo.set(audio.infers_id);
+    this.raf = requestAnimationFrame(() => this.latir(audio, elemento));
+  }
+
+  private latir(audio: InferResponse, elemento: HTMLAudioElement): void {
+    if (this.audioActual !== elemento || elemento.ended || elemento.paused) {
+      return;
+    }
+    this.progreso.update((prev) => ({
+      ...prev,
+      [audio.infers_id]: elemento.currentTime,
+    }));
+    this.cdr.markForCheck();
+    this.raf = requestAnimationFrame(() => this.latir(audio, elemento));
+  }
+
+  private pararBucle(): void {
+    if (this.raf) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
     }
   }
 
@@ -148,12 +224,18 @@ export class Audios {
 
   protected nombre(audio: InferResponse): string {
     const texto = (audio.text ?? '').trim();
-    if (texto) {
-      return texto.length > 48 ? `${texto.slice(0, 48)}…` : texto;
-    }
-    return audio.infer_type === 'TTS'
-      ? `Inferencia ${audio.infers_id.slice(0, 8)}`
-      : `Conversión ${audio.infers_id.slice(0, 8)}`;
+    return texto.length > 48 ? `${texto.slice(0, 48)}…` : texto;
+  }
+
+  protected pct(audio: InferResponse): number {
+    const seg = this.segundos()[audio.infers_id];
+    if (!seg) return 0;
+    return Math.min(100, (this.progreso()[audio.infers_id] ?? 0) / seg * 100);
+  }
+
+  protected tiempoActual(audio: InferResponse): string {
+    const segundos = Math.floor(this.progreso()[audio.infers_id] ?? 0);
+    return this.formatear(segundos);
   }
 
   protected modelo(audio: InferResponse): string {

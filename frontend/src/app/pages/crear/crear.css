@@ -556,6 +556,11 @@
   border-color: var(--rosa-acento);
 }
 
+.play-mini.sonando {
+  border-color: var(--rosa-acento);
+  color: var(--rosa-claro);
+}
+
 .ultimo-vacio {
   padding: 1.5rem;
   background: var(--superficie);
@@ -591,4 +596,18 @@
 
 .cta-modelos:hover strong {
   color: var(--rosa-claro);
+}
+
+.barra {
+  height: 4px;
+  margin: 0.5rem 0 0.35rem;
+  background: var(--borde);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  background: var(--rosa-acento);
+  border-radius: 999px;
 }

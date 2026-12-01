@@ -241,8 +241,12 @@
           @if (ultimoRelativo()) {
             <span class="relativo">{{ ultimoRelativo() }}</span>
           }
-          <button type="button" class="reproducir" (click)="escuchar()">
-            Reproducir
+          <button
+            type="button"
+            class="reproducir"
+            (click)="escuchar()"
+          >
+            {{ reproduciendoUltimo() ? 'Pausar' : 'Reproducir' }}
           </button>
         </div>
       }
@@ -253,16 +257,29 @@
         <button
           type="button"
           class="play-mini"
-          aria-label="Reproducir"
+          [class.sonando]="reproduciendoUltimo()"
+          [attr.aria-label]="reproduciendoUltimo() ? 'Pausar' : 'Reproducir'"
           (click)="escuchar()"
         >
-          <i class="ph ph-play" aria-hidden="true"></i>
+          <i
+            class="ph"
+            [class.ph-play]="!reproduciendoUltimo()"
+            [class.ph-pause]="reproduciendoUltimo()"
+            aria-hidden="true"
+          ></i>
         </button>
         <div class="info">
-          <p class="titulo">{{ tituloAudio() }}</p>
-          <p class="meta">{{ audio.model_name ?? 'Modelo desconocido' }} · {{ audio.infer_type }}</p>
+          @if (tituloAudio()) {
+            <p class="titulo">{{ tituloAudio() }}</p>
+          }
+          <div class="barra" aria-hidden="true">
+            <div class="barra-relleno" [style.width.%]="pctUltimo()"></div>
+          </div>
+          <p class="meta">
+            {{ tiempoUltimo() }} / {{ duracionUltimo() }} ·
+            {{ audio.model_name ?? 'Modelo desconocido' }} · {{ audio.infer_type }}
+          </p>
         </div>
-        <audio controls [src]="audio.file_url"></audio>
         <div class="acciones">
           <button type="button" class="descarga" title="Descargar" (click)="descargar()">
             <i class="ph ph-download-simple" aria-hidden="true"></i>

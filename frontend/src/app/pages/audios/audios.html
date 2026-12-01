@@ -49,6 +49,7 @@
     [columnas]="columnas()"
     [filas]="items()"
     [trackID]="trackPorId"
+    [reproduciendo]="estaSonando"
     [paginaActual]="pagina()"
     [totalPaginas]="paginas()"
     [total]="total()"
@@ -62,8 +63,15 @@
 
   <ng-template #tplAudio let-audio>
     <div class="texto-celda">
-      <p class="titulo">{{ nombre(audio) }}</p>
-      <p class="sub">WAV · 48 kHz</p>
+      @if (nombre(audio)) {
+        <p class="titulo">{{ nombre(audio) }}</p>
+      }
+      <div class="barra" [attr.aria-label]="'Progreso de ' + nombre(audio)">
+        <div class="barra-relleno" [style.width.%]="pct(audio)"></div>
+      </div>
+      <p class="sub">
+        {{ tiempoActual(audio) }} / {{ duracion(audio) }} · WAV · 48 kHz
+      </p>
     </div>
   </ng-template>
 

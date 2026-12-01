@@ -146,3 +146,18 @@
   color: var(--texto);
   font-size: 0.9rem;
 }
+
+.barra {
+  height: 4px;
+  margin: 0.4rem 0 0.3rem;
+  background: var(--borde);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  background: var(--rosa-acento);
+  border-radius: 999px;
+  transition: width 0.2s linear;
+}

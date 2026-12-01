@@ -38,9 +38,15 @@ export interface Columna<T> {
                   <button
                     type="button"
                     class="play"
+                    [class.sonando]="reproduciendo()(fila)"
                     (click)="reproducir.emit(fila); $event.stopPropagation()"
                   >
-                    <i class="ph ph-play" aria-hidden="true"></i>
+                    <i
+                      class="ph"
+                      [class.ph-play]="!reproduciendo()(fila)"
+                      [class.ph-pause]="reproduciendo()(fila)"
+                      aria-hidden="true"
+                    ></i>
                   </button>
                 }
                 <ng-container
@@ -129,6 +135,7 @@ export class TablaComponent<T> {
   readonly paginaSiguiente = output<void>();
   readonly usar = output<T>();
   readonly reproducir = output<T>();
+  readonly reproduciendo = input<(fila: T) => boolean>(() => false);
   readonly descargar = output<T>();
     readonly seleccionada = signal<string | null>(null);
 

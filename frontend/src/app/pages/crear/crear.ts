@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, type Ajustes, type Modelo } from '../../core/api.service';
@@ -168,9 +168,28 @@ export class Crear {
     });
   }
 
+  private audioOrigenElemento: HTMLAudioElement | null = null;
+  private audioOrigenURL = '';
+
   protected reproducirOrigen(): void {
     const url = this.audioURL();
-    if (url) new Audio(url).play();
+    if (!url) return;
+    if (this.audioOrigenElemento && this.audioOrigenURL === url) {
+      if (this.audioOrigenElemento.paused) {
+        this.audioOrigenElemento.play();
+      } else {
+        this.audioOrigenElemento.pause();
+      }
+      return;
+    }
+    this.audioOrigenElemento?.pause();
+    const elemento = new Audio(url);
+    elemento.addEventListener('ended', () => {
+      if (this.audioOrigenElemento === elemento) this.audioOrigenElemento = null;
+    });
+    elemento.play();
+    this.audioOrigenElemento = elemento;
+    this.audioOrigenURL = url;
   }
 
   protected generar(): void {
@@ -193,8 +212,87 @@ export class Crear {
     }
   }
 
+  protected reproduciendoUltimo = signal(false);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private elementoUltimo: HTMLAudioElement | null = null;
+  private rafUltimo = 0;
+  private segundosUltimo = 0;
+  private tiempoUltimoSeg = 0;
+  protected readonly progresoUltimo = signal(0);
+
   protected escuchar(): void {
-    document.getElementById('ultimo-audio')?.querySelector('audio')?.play();
+    const audio = this.audioListo();
+    if (!audio?.file_url) return;
+
+    if (this.elementoUltimo) {
+      if (this.elementoUltimo.paused) {
+        this.elementoUltimo.play();
+        this.reproduciendoUltimo.set(true);
+        this.rafUltimo = requestAnimationFrame(() =>
+          this.latirUltimo(this.elementoUltimo!),
+        );
+      } else {
+        this.pararBucleUltimo();
+        this.elementoUltimo.pause();
+        this.reproduciendoUltimo.set(false);
+      }
+      return;
+    }
+
+    this.audioOrigenElemento?.pause();
+    const elemento = new Audio(audio.file_url);
+    this.elementoUltimo = elemento;
+    elemento.addEventListener('ended', () => {
+      this.pararBucleUltimo();
+      this.reproduciendoUltimo.set(false);
+      this.progresoUltimo.set(0);
+      this.elementoUltimo = null;
+      this.segundosUltimo = 0;
+    });
+    elemento.addEventListener('loadedmetadata', () => {
+      this.segundosUltimo = elemento.duration;
+      this.cdr.markForCheck();
+    });
+    elemento.play();
+    this.reproduciendoUltimo.set(true);
+    this.rafUltimo = requestAnimationFrame(() => this.latirUltimo(elemento));
+  }
+
+  private latirUltimo(elemento: HTMLAudioElement): void {
+    if (this.elementoUltimo !== elemento || elemento.ended || elemento.paused) {
+      return;
+    }
+    this.progresoUltimo.set(
+      this.segundosUltimo ? (elemento.currentTime / this.segundosUltimo) * 100 : 0,
+    );
+    this.tiempoUltimoSeg = elemento.currentTime;
+    this.cdr.markForCheck();
+    this.rafUltimo = requestAnimationFrame(() => this.latirUltimo(elemento));
+  }
+
+  private pararBucleUltimo(): void {
+    if (this.rafUltimo) {
+      cancelAnimationFrame(this.rafUltimo);
+      this.rafUltimo = 0;
+    }
+  }
+
+  protected pctUltimo(): number {
+    return this.progresoUltimo();
+  }
+
+  protected tiempoUltimo(): string {
+    return this.fmt(Math.floor(this.tiempoUltimoSeg));
+  }
+
+  protected duracionUltimo(): string {
+    return this.fmt(Math.round(this.segundosUltimo));
+  }
+
+  private fmt(segundos: number): string {
+    const m = String(Math.floor(segundos / 60)).padStart(2, '0');
+    const s = String(segundos % 60).padStart(2, '0');
+    return `${m}:${s}`;
   }
 
   protected descargar(): void {
