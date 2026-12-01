@@ -3,6 +3,7 @@ import {
   HttpErrorResponse,
   HttpHandlerFn,
   HttpEvent,
+  HttpParams,
   HttpRequest,
 } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
@@ -175,8 +176,19 @@ export class ApiService {
         params: { status: 'completed', limit: '100' },
       })
       .subscribe({
-        next: (res) => this.modelos.set(res.items ?? []),
-        error: () => this.modelos.set([]),
+        next: (res) => {
+          const nuevos = res.items ?? [];
+          this.modelos.update((prev) => {
+            const unidos = [...prev];
+            for (const m of nuevos) {
+              if (!unidos.some((x) => x.models_id === m.models_id)) {
+                unidos.push(m);
+              }
+            }
+            return unidos;
+          });
+        },
+        error: () => {},
       });
   }
 
@@ -236,6 +248,27 @@ export class ApiService {
     return this.http.get<InferResponse>(`${this.base}/inference/${id}`);
   }
 
+  convertirVoz(
+    fichero: File,
+    modelId: string,
+    ajustes: { indexRate: number; rmsMixRate: number; filterRadius: number },
+  ): void {
+    this.error.set(null);
+    const datos = new FormData();
+    datos.append('audioInfer', fichero, fichero.name);
+    const params = new HttpParams()
+      .set('modelId', modelId)
+      .set('indexRate', String(ajustes.indexRate))
+      .set('rmsMixRate', String(ajustes.rmsMixRate))
+      .set('filterRadius', String(ajustes.filterRadius));
+    this.http
+      .post<InferResponse>(`${this.base}/inference_vc`, datos, { params })
+      .subscribe({
+        next: (res) => this.poll(res.infers_id),
+        error: (err) => this.error.set(this.mensajeError(err)),
+      });
+  }
+
   sintetizar(text: string, modelId: string, ajustes: Ajustes): void {
     this.error.set(null);
     this.http
@@ -250,7 +283,17 @@ export class ApiService {
       });
   }
 
+  pararPoll(): void {
+    this._cancelar = true;
+  }
+
+  private _cancelar = false;
+
   private poll(infersId: string, intento = 0): void {
+    if (this._cancelar) {
+      this._cancelar = false;
+      return;
+    }
     if (intento > 80) {
       this.error.set('La síntesis ha tardado demasiado.');
       return;
