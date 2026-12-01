@@ -23,6 +23,9 @@
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   padding: 0;
   background: none;
   border: none;
