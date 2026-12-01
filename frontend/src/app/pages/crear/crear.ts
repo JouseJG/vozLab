@@ -49,6 +49,10 @@ export class Crear {
   protected readonly phonemes = signal('');
   protected readonly pitch = signal(0);
 
+  protected readonly indexRate = signal(0.76);
+  protected readonly rmsMixRate = signal(1);
+  protected readonly filterRadius = signal(3);
+
   protected readonly audioOrigen = signal<AudioOrigen | null>(null);
   protected readonly audioURL = signal<string | null>(null);
 
@@ -70,6 +74,8 @@ export class Crear {
   protected readonly modeloActual = computed(
     () => this.modelo() ?? this.modelosVisibles()[0] ?? null,
   );
+
+  protected readonly errorAudioLocal = signal<string | null>(null);
 
   protected readonly audioListo = computed(() => {
     const audio = this.ultimoAudio();
@@ -107,6 +113,18 @@ export class Crear {
     if (this.api.autorizados()) {
       this.api.cargarModelos();
     }
+    effect(() => {
+      const audio = this.ultimoAudio();
+      if (!audio) return;
+      if (audio.status === 'completed' || audio.status === 'error') {
+        this.generando.set(false);
+      }
+      if (audio.status === 'error') {
+        this.errorAudioLocal.set(
+          'No se pudo generar el audio. Inténtalo de nuevo.',
+        );
+      }
+    });
     // Al entrar en la pestaña "usar", el modelo elegido puede venir de /modelos
     effect(() => {
       const pend = this.api.modeloSeleccionado();
@@ -165,6 +183,17 @@ export class Crear {
         kHz: 48,
       });
       this.audioURL.set(url);
+      const audioCtx = new AudioContext();
+      fichero
+        .arrayBuffer()
+        .then((b) => audioCtx.decodeAudioData(b))
+        .then((buf) => {
+          this.audioOrigen.update((prev) =>
+            prev ? { ...prev, kHz: Math.round(buf.sampleRate / 1000) } : prev,
+          );
+          return audioCtx.close();
+        })
+        .catch(() => void audioCtx.close());
     });
   }
 
@@ -195,21 +224,37 @@ export class Crear {
   protected generar(): void {
     if (this.generando()) return;
 
-    if (this.modo() === 'tts') {
-      const modelo = this.modeloActual();
-      const texto = this.texto().trim();
-      if (!modelo || !texto) return;
+    const modelo = this.modeloActual();
+    if (!modelo) return;
+    this.api.ultimoAudio.set(null);
+    this.generando.set(true);
 
+    if (this.modo() === 'tts') {
+      const texto = this.texto().trim();
+      if (!texto) {
+        this.generando.set(false);
+        return;
+      }
       const ajustes: Ajustes = {
         speed: this.velocidad(),
         split: this.split(),
         phonemes: this.phonemes().trim() || null,
         pitch_shift: this.pitch(),
       };
-      this.generando.set(true);
       this.api.sintetizar(texto, modelo.models_id, ajustes);
-      setTimeout(() => this.generando.set(false), 60000);
+    } else {
+      const origen = this.audioOrigen();
+      if (!origen) {
+        this.generando.set(false);
+        return;
+      }
+      this.api.convertirVoz(origen.fichero, modelo.models_id, {
+        indexRate: this.indexRate(),
+        rmsMixRate: this.rmsMixRate(),
+        filterRadius: this.filterRadius(),
+      });
     }
+    this.errorAudioLocal.set(null);
   }
 
   protected reproduciendoUltimo = signal(false);
@@ -219,6 +264,14 @@ export class Crear {
   private segundosUltimo = 0;
   private tiempoUltimoSeg = 0;
   protected readonly progresoUltimo = signal(0);
+
+  protected alTerminar(): void {
+    this.generando.set(false);
+    this.api.cargarAudios();
+    if (this.audioListo()?.status === 'completed') {
+      this.escuchar();
+    }
+  }
 
   protected escuchar(): void {
     const audio = this.audioListo();

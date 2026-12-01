@@ -125,7 +125,41 @@
             </div>
           } @else {
             <div class="desplegable ajustes">
-              <p class="sin-ajustes">Actualmente sin opciones disponibles.</p>
+              <label>
+                <span>Index rate <em>{{ indexRate().toFixed(2) }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  [ngModel]="indexRate()"
+                  (ngModelChange)="indexRate.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>RMS mix rate <em>{{ rmsMixRate().toFixed(2) }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  [ngModel]="rmsMixRate()"
+                  (ngModelChange)="rmsMixRate.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>Filter radius <em>{{ filterRadius() }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="7"
+                  step="1"
+                  [ngModel]="filterRadius()"
+                  (ngModelChange)="filterRadius.set($event)"
+                />
+              </label>
             </div>
           }
         }
@@ -241,13 +275,7 @@
           @if (ultimoRelativo()) {
             <span class="relativo">{{ ultimoRelativo() }}</span>
           }
-          <button
-            type="button"
-            class="reproducir"
-            (click)="escuchar()"
-          >
-            {{ reproduciendoUltimo() ? 'Pausar' : 'Reproducir' }}
-          </button>
+
         </div>
       }
     </div>
