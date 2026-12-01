@@ -8,6 +8,7 @@ train -> index), sube .pth/.index a MinIO y registra el modelo en 'models'.
 
 Parametros (query):
   name           str               nombre legible del futuro modelo
+  lang           str               codigo de idioma ISO 639-1 (ej. "e", "a")
   epochs         int 1-2000 (def 100)
   batchSize      int 1-64 (def 4)
   sampleRate     "32000"|"40000"|"48000" (def "40000")
@@ -80,7 +81,6 @@ def post_train_vc(
         "status": "pending",
         "dataset_urls": dataset_urls,
         "file_url": None,
-        "models_id": None,
         "is_public": True,
         "options": {
             "epochs": epochs,
@@ -95,9 +95,12 @@ def post_train_vc(
         "job_end_time": None,
     }
     db.insert("trains", doc)
-    mask_id = db.create_mask(trains_id)
+    # el id real del FUTURO modelo es el trains_id: el cliente seguira el
+    # progreso con GET /models/{mascara} (status pending -> completed | error)
+    train_mask = db.create_mask(trains_id)
     return {
-        "trains_id": mask_id,
+        "models_id": train_mask,
+        "trains_id": train_mask,
         "wavs": len(dataset_urls),
         "status": "pending",
         "job_start_time": doc["job_start_time"],

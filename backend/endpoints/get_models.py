@@ -45,8 +45,23 @@ def get_model(request: Request, models_id: str):
     except ValueError:
         raise HTTPException(404, "modelo no encontrado")
     doc = db.find("models", {"models_id": real_id})
-    if not doc or not (doc.get("is_public")
-                       or doc.get("model_propietary") == request.state.user_id):
+    if not doc:
+        # el id puede ser de un ENTRENAMIENTO en curso (modelo futuro):
+        # el POST /train_vc reserva la mascara con el mismo object_id
+        train = db.find("trains", {"trains_id": real_id})
+        if train and (train.get("is_public")
+                      or train.get("train_propietary") == request.state.user_id):
+            return {
+                "models_id": models_id,
+                "name": train.get("name"),
+                "model_type": train.get("infer_type"),
+                "is_public": bool(train.get("is_public")),
+                "lang": None,
+                "status": train.get("status"),
+            }
+        raise HTTPException(404, "modelo no encontrado")
+    if not (doc.get("is_public")
+            or doc.get("model_propietary") == request.state.user_id):
         raise HTTPException(404, "modelo no encontrado")
     return _public(doc, mask_id=models_id)
 

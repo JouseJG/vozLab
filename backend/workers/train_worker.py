@@ -138,32 +138,43 @@ def process_job(doc: dict) -> dict:
         if not index:
             raise RuntimeError("el entrenamiento no genero indice")
 
-        pth_url = minio.upload(f"models_vc/{name}.pth", pth.read_bytes())
-        index_url = minio.upload(f"models_vc/{name}.index", index.read_bytes())
-
-        models_id = runner.db.new_id()
-        owner = doc.get("train_propietary")
         from datetime import datetime, timezone
 
         now = datetime.now(timezone.utc)
-        runner.db.insert("models", {
-            "models_id": models_id,
+        models_id = doc["trains_id"]  # el id real del modelo es el del train
+        if runner.db.find("models", {"models_id": models_id}):
+            runner.db.update("models", {"models_id": models_id},
+                             {"status": "processing"})
+        else:
+            runner.db.insert("models", {
+                "models_id": models_id,
+                "name": doc.get("name", name),
+                "model_type": "VC",
+                "model_propietary": doc.get("train_propietary"),
+                "file_tts_url": None,
+                "file_vc_model_url": None,
+                "file_vc_index_url": None,
+                "file_vc_train_index_url": None,
+                "is_public": bool(doc.get("is_public", True)),
+                "is_kokoro": False,
+                "lang": doc.get("lang"),
+                "status": "processing",
+                "job_start_time": now,
+                "job_end_time": None,
+            })
+
+        pth_url = minio.upload(f"models_vc/{name}.pth", pth.read_bytes())
+        index_url = minio.upload(f"models_vc/{name}.index", index.read_bytes())
+
+        runner.db.update("models", {"models_id": models_id}, {
             "name": doc.get("name", name),
-            "model_type": "VC",
-            "model_propietary": owner,
-            "file_tts_url": None,
             "file_vc_model_url": pth_url,
             "file_vc_index_url": index_url,
             "file_vc_train_index_url": index_url,
-            "is_public": bool(doc.get("is_public", False)),
-            "is_kokoro": False,
-            "lang": None,
             "status": "completed",
-            "job_start_time": now,
-            "job_end_time": now,
+            "job_end_time": datetime.now(timezone.utc),
         })
-        mask = runner.db.create_mask(models_id)
-        return {"file_url": pth_url, "models_id": mask}
+        return {"file_url": pth_url}
     finally:
         shutil.rmtree(ds_dir, ignore_errors=True)
         shutil.rmtree(RVC_CORE / "logs" / name, ignore_errors=True)
