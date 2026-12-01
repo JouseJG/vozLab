@@ -38,10 +38,20 @@ minio = MinioManager()
 PUBLIC_FIELDS = ("infers_id", "infer_type", "status", "job_start_time", "job_end_time")
 
 
-def _public(doc: dict, mask_id: str) -> dict:
+def _model_names_by_ids(models_ids: list) -> dict:
+    """map models_id -> name. Un solo $in para toda la pagina."""
+    ids = [m for m in models_ids if m]
+    if not ids:
+        return {}
+    docs = db.find_all("models", {"models_id": {"$in": ids}})
+    return {d["models_id"]: d.get("name") for d in docs}
+
+
+def _public(doc: dict, mask_id: str, model_name: str | None = None) -> dict:
     """Documento apto para el cliente: sin ids internos ni url privada."""
     out = {field: doc.get(field) for field in PUBLIC_FIELDS}
     out["infers_id"] = mask_id
+    out["model_name"] = model_name
     if doc.get("status") == "completed" and doc.get("file_url"):
         # presigned fresca en cada consulta: 5h desde la ULTIMA consulta
         out["file_url"] = minio.presigned_url_from_file_url(doc["file_url"])
@@ -60,7 +70,8 @@ def get_inference(request: Request, infers_id: str):
     doc = db.find("infers", {"infers_id": real_id})
     if not doc:
         raise HTTPException(404, "sintesis no encontrada")
-    return _public(doc, mask_id=infers_id)
+    names = _model_names_by_ids([doc.get("models_id")])
+    return _public(doc, mask_id=infers_id, model_name=names.get(doc.get("models_id")))
 
 
 @router.get("/inference")
@@ -91,12 +102,14 @@ def list_inferences(
                         direction=order, skip=(page - 1) * limit, limit=limit)
 
     items = []
+    names = _model_names_by_ids([doc.get("models_id") for doc in docs])
     for doc in docs:
         try:
             mask_id = db.resolve_id(doc["infers_id"], is_mask=False)
         except ValueError:
             continue  # un documento sin mascara no debe exponerse
-        items.append(_public(doc, mask_id=mask_id))
+        items.append(_public(doc, mask_id=mask_id,
+                             model_name=names.get(doc.get("models_id"))))
 
     return {
         "page": page,
