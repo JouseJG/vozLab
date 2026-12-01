@@ -1,16 +1,93 @@
 <section class="audios">
-  <h1>Audios</h1>
-
-  @if (audios.length === 0) {
-    <div class="vacio">
-      <p>Aún no tienes audios generados.</p>
-      <a routerLink="/crear/sintetizar" class="cta">Generar el primero</a>
+  <div class="cabecera">
+    <div class="titulo-bloque">
+      <h1>Tus audios</h1>
+      <p>Todos los audios que has generado, en un solo lugar.</p>
     </div>
-  } @else {
-    <ul class="lista">
-      @for (audio of audios; track audio.id) {
-        <li>{{ audio.titulo }}</li>
+    <a routerLink="/crear" class="cta">
+      <i class="ph ph-plus" aria-hidden="true"></i>
+      Crear sonido
+    </a>
+  </div>
+
+  <div class="filtros">
+    <div class="buscador">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="Buscar audios..."
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event); pagina.set(1); cargar()"
+      />
+    </div>
+
+    <div class="selector">
+      <select
+        [ngModel]="tipo()"
+        (ngModelChange)="tipo.set($event); pagina.set(1); cargar()"
+      >
+        <option value="">Todos los tipos</option>
+        <option value="TTS">TTS</option>
+        <option value="VC">VC</option>
+      </select>
+      <i class="ph ph-caret-down" aria-hidden="true"></i>
+    </div>
+
+    <div class="selector">
+      <select
+        [ngModel]="orden()"
+        (ngModelChange)="orden.set($event); pagina.set(1); cargar()"
+      >
+        <option value="desc">Más recientes</option>
+        <option value="asc">Más antiguos</option>
+      </select>
+      <i class="ph ph-caret-down" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <app-tabla
+    [columnas]="columnas()"
+    [filas]="items()"
+    [trackID]="trackPorId"
+    [reproduciendo]="estaSonando"
+    [paginaActual]="pagina()"
+    [totalPaginas]="paginas()"
+    [total]="total()"
+    textoTotal="audios"
+    vacioMensaje="Aún no tienes audios generados"
+    (paginaAnterior)="cambiarPagina(-1)"
+    (paginaSiguiente)="cambiarPagina(1)"
+    (descargar)="descargar($event)"
+    (reproducir)="reproducir($event)"
+  />
+
+  <ng-template #tplAudio let-audio>
+    <div class="texto-celda">
+      @if (nombre(audio)) {
+        <p class="titulo">{{ nombre(audio) }}</p>
       }
-    </ul>
-  }
+      <div class="barra" [attr.aria-label]="'Progreso de ' + nombre(audio)">
+        <div class="barra-relleno" [style.width.%]="pct(audio)"></div>
+      </div>
+      <p class="sub">
+        {{ tiempoActual(audio) }} / {{ duracion(audio) }} · WAV · 48 kHz
+      </p>
+    </div>
+  </ng-template>
+
+  <ng-template #tplTipo let-audio>
+    <span class="valor">{{ audio.infer_type }}</span>
+  </ng-template>
+
+  <ng-template #tplModelo let-audio>
+    <span class="valor">{{ modelo(audio) }}</span>
+  </ng-template>
+
+  <ng-template #tplDuracion let-audio>
+    <span class="valor">{{ duracion(audio) }}</span>
+  </ng-template>
+
+  <ng-template #tplCreado let-audio>
+    <span class="valor">{{ creado(audio.job_start_time) }}</span>
+  </ng-template>
 </section>

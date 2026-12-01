@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="84"
+   height="84"
+   fill="#FF4FA3"
+   viewBox="0 0 256 256"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="google-podcasts-logo.svg"
+   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs8" />
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     showgrid="false"
+     showguides="true"
+     inkscape:guide-bbox="true"
+     inkscape:zoom="5.6568543"
+     inkscape:cx="4.7729708"
+     inkscape:cy="82.289551"
+     inkscape:window-width="2560"
+     inkscape:window-height="1367"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer3">
+    <sodipodi:guide
+       position="72,116.38095"
+       orientation="1,0"
+       id="guide2634" />
+    <sodipodi:guide
+       position="176.00206,55.977573"
+       orientation="0,-1"
+       id="guide2674" />
+    <sodipodi:guide
+       position="168,66.857143"
+       orientation="1,0"
+       id="guide3360" />
+    <sodipodi:guide
+       position="128.02364,7.9670948"
+       orientation="0,-1"
+       id="guide3590" />
+    <sodipodi:guide
+       position="119.9881,12.619048"
+       orientation="1,0"
+       id="guide3668" />
+  </sodipodi:namedview>
+  <path
+     d="m 136,16 0.0297,224.00239 c 5.8e-4,4.41828 -3.58172,7.99999 -8,7.99999 -4.41828,0 -7.99942,-3.58171 -8,-7.99999 L 120,16 c -5.8e-4,-4.418281 3.58172,-7.9999965 8,-7.9999965 4.41828,0 7.99942,3.5817155 8,7.9999965 z m 40,40 c -4.41828,0 -8.00018,3.581722 -8,8 l 0.005,128.01993 c 1.8e-4,4.41828 3.58172,8 8,8 4.41828,0 8.00018,-3.58172 8,-8 L 184,64 c -1.8e-4,-4.418278 -3.58172,-8 -8,-8 z m -96,0 c -4.418278,0 -8.000585,3.581722 -8,8 l 0.01694,128.01623 c 5.85e-4,4.41828 3.581722,8 8,8 4.418278,0 8.000585,-3.58172 8,-8 L 88,64 c -5.85e-4,-4.418278 -3.581722,-8 -8,-8 z m -48,48 c -4.418278,0 -8,3.58172 -8,8 v 32 c 0,4.41828 3.581722,8 8,8 4.418278,0 8,-3.58172 8,-8 v -32 c 0,-4.41828 -3.581722,-8 -8,-8 z m 192,0 c -4.41828,0 -8,3.58172 -8,8 v 32 c 0,4.41828 3.58172,8 8,8 4.41828,0 8,-3.58172 8,-8 v -32 c 0,-4.41828 -3.58172,-8 -8,-8 z"
+     id="path2"
+     sodipodi:nodetypes="sssssssssssssssssssssssssssssssssss" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer2"
+     inkscape:label="Layer 1" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="Layer 2" />
+</svg>

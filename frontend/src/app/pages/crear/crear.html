@@ -1,20 +1,330 @@
 <section class="crear">
-  <h1>Crear</h1>
+  <header class="hero">
+    <h1>Escribe. Dale voz.</h1>
+    <p>
+      Convierte tus palabras en una voz natural, cercana y llena de intención.
+    </p>
+  </header>
 
-  <div class="opciones">
-    <a routerLink="/crear/voz" class="opcion">
-      <h2>Nueva voz</h2>
-      <p>Entrena una voz clonada a partir de varias grabaciones.</p>
-    </a>
-
-    <a routerLink="/crear/idioma" class="opcion">
-      <h2>Nuevo idioma</h2>
-      <p>Añade soporte para un idioma a tu voz ya entrenada.</p>
-    </a>
-
-    <a routerLink="/crear/sintetizar" class="opcion">
-      <h2>Sintetizar texto</h2>
-      <p>Convierte texto en audio usando tus voces.</p>
-    </a>
+  <div class="modos">
+    <button
+      type="button"
+      class="modo"
+      [class.activo]="modo() === 'tts'"
+      (click)="alternarModo('tts')"
+    >
+      Texto a voz
+    </button>
+    <button
+      type="button"
+      class="modo"
+      [class.activo]="modo() === 'vc'"
+      (click)="alternarModo('vc')"
+    >
+      Voz a voz
+    </button>
+    <button type="button" class="ver-audios" (click)="irAudios()">
+      Ver audios
+      <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+    </button>
   </div>
+
+  <div class="tarjeta-sintesis">
+    <div class="barra-superior">
+      <div class="selector-modelo">
+        <button type="button" class="modelo" (click)="toggleModelos()">
+          <i class="ph ph-microphone-stage punto" aria-hidden="true"></i>
+          @if (modo() === 'tts') {
+            @if (modeloActual(); as m) {
+              {{ m.name }} · {{ m.lang }}
+            } @else {
+              Sin modelos
+            }
+          } @else {
+            @if (modeloActual(); as m) {
+              {{ m.name }}
+            } @else {
+              Sin modelos
+            }
+          }
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </button>
+
+        @if (abiertoModelos()) {
+          <ul class="desplegable">
+            @for (m of modelosVisibles(); track m.models_id) {
+              <li>
+                <button type="button" (click)="elegirModelo(m)">
+                  {{ m.name }} · {{ m.lang }}
+                </button>
+              </li>
+            } @empty {
+              <li class="vacio">No hay modelos disponibles</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="selector-ajustes">
+        <button type="button" class="ajustes-boton" (click)="toggleAjustes()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Ajustes
+        </button>
+
+        @if (abiertoAjustes()) {
+          @if (modo() === 'tts') {
+            <div class="desplegable ajustes">
+              <label>
+                <span>Velocidad <em>{{ velocidad().toFixed(2) }}×</em></span>
+                <input
+                  type="range"
+                  min="0.5"
+                  max="2"
+                  step="0.05"
+                  [ngModel]="velocidad()"
+                  (ngModelChange)="velocidad.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>División</span>
+                <select
+                  [ngModel]="split()"
+                  (ngModelChange)="split.set($event)"
+                >
+                  @for (opcion of splitList; track opcion) {
+                    <option [value]="opcion">{{ splitLabel(opcion) }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                <span>Phonemes (IPA, opcional)</span>
+                <input
+                  type="text"
+                  placeholder="lh-ˈɑ̃·ɡoʊ…"
+                  [ngModel]="phonemes()"
+                  (ngModelChange)="phonemes.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>Tono <em>{{ pitch() > 0 ? '+' : '' }}{{ pitch() }} st</em></span>
+                <input
+                  type="range"
+                  min="-5"
+                  max="5"
+                  step="1"
+                  [ngModel]="pitch()"
+                  (ngModelChange)="pitch.set($event)"
+                />
+              </label>
+            </div>
+          } @else {
+            <div class="desplegable ajustes">
+              <label>
+                <span>Index rate <em>{{ indexRate().toFixed(2) }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  [ngModel]="indexRate()"
+                  (ngModelChange)="indexRate.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>RMS mix rate <em>{{ rmsMixRate().toFixed(2) }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  [ngModel]="rmsMixRate()"
+                  (ngModelChange)="rmsMixRate.set($event)"
+                />
+              </label>
+
+              <label>
+                <span>Filter radius <em>{{ filterRadius() }}</em></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="7"
+                  step="1"
+                  [ngModel]="filterRadius()"
+                  (ngModelChange)="filterRadius.set($event)"
+                />
+              </label>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    @if (modo() === 'tts') {
+      <textarea
+        class="caja-texto"
+        rows="4"
+        [maxlength]="maxCaracteres"
+        placeholder="Una buena historia empieza con una voz. Dale vida a tus ideas…"
+        [ngModel]="texto()"
+        (ngModelChange)="texto.set($event)"
+      ></textarea>
+
+      <div class="pie-tarjeta">
+        <span class="contador">{{ texto().length }}/{{ maxCaracteres }}</span>
+        <button
+          type="button"
+          class="generar"
+          [disabled]="!texto().trim() || !modeloActual() || generando()"
+          (click)="generar()"
+        >
+          @if (generando()) {
+            Generando…
+          } @else {
+            Generar voz
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+      </div>
+    } @else {
+      <p class="etiqueta-bloque">Audio de origen</p>
+
+      @if (audioOrigen(); as audio) {
+        <div class="tarjeta-audio">
+          <button
+            type="button"
+            class="play-mini"
+            [attr.aria-label]="audioURL() ? 'Reproducir' : 'Reproducir audio'"
+            (click)="audioURL() && reproducirOrigen()"
+          >
+            <i class="ph ph-play" aria-hidden="true"></i>
+          </button>
+          <div class="datos">
+            <p class="nombre">{{ audio.nombre }}</p>
+            <p class="meta">{{ audio.duracion }} s · {{ audio.formato }} · {{ audio.kHz }} kHz</p>
+          </div>
+          <label class="cambiar">
+            Cambiar audio
+            <input
+              #inputVC
+              type="file"
+              accept="audio/*"
+              hidden
+              (change)="onAudio($event)"
+            />
+          </label>
+        </div>
+      } @else {
+        <label class="zona-subida">
+          <i class="ph ph-upload-simple" aria-hidden="true"></i>
+          <span>Sube o arrastra un audio</span>
+          <small>WAV, MP3 o FLAC · máx. 10 MB</small>
+          <input
+            type="file"
+            accept="audio/*"
+            hidden
+            (change)="onAudio($event)"
+          />
+        </label>
+      }
+
+      <p class="aviso-legal">
+        Usa solo audios que tengas permiso para convertir.
+      </p>
+
+      <hr class="separador" />
+
+      <div class="pie-tarjeta">
+        <label class="subir-otro">
+          <i class="ph ph-upload-simple" aria-hidden="true"></i> Subir otro audio
+          <input
+            type="file"
+            accept="audio/*"
+            hidden
+            (change)="onAudio($event)"
+          />
+        </label>
+        <button
+          type="button"
+          class="generar"
+          [disabled]="!audioOrigen() || !modeloActual() || generando()"
+          (click)="generar()"
+        >
+          @if (generando()) {
+            Convirtiendo…
+          } @else {
+            Convertir voz
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="bloque-ultimo">
+    <div class="cabecera-bloque">
+      <h2>Último audio</h2>
+      @if (audioListo()) {
+        <div class="cabecera-acciones">
+          @if (ultimoRelativo()) {
+            <span class="relativo">{{ ultimoRelativo() }}</span>
+          }
+
+        </div>
+      }
+    </div>
+
+    @if (audioListo(); as audio) {
+      <div class="ultimo-audio" id="ultimo-audio">
+        <button
+          type="button"
+          class="play-mini"
+          [class.sonando]="reproduciendoUltimo()"
+          [attr.aria-label]="reproduciendoUltimo() ? 'Pausar' : 'Reproducir'"
+          (click)="escuchar()"
+        >
+          <i
+            class="ph"
+            [class.ph-play]="!reproduciendoUltimo()"
+            [class.ph-pause]="reproduciendoUltimo()"
+            aria-hidden="true"
+          ></i>
+        </button>
+        <div class="info">
+          @if (tituloAudio()) {
+            <p class="titulo">{{ tituloAudio() }}</p>
+          }
+          <div class="barra" aria-hidden="true">
+            <div class="barra-relleno" [style.width.%]="pctUltimo()"></div>
+          </div>
+          <p class="meta">
+            {{ tiempoUltimo() }} / {{ duracionUltimo() }} ·
+            {{ audio.model_name ?? 'Modelo desconocido' }} · {{ audio.infer_type }}
+          </p>
+        </div>
+        <div class="acciones">
+          <button type="button" class="descarga" title="Descargar" (click)="descargar()">
+            <i class="ph ph-download-simple" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    } @else if (errorAudio()) {
+      <p class="aviso-error">No se pudo generar el audio. Inténtalo de nuevo.</p>
+    } @else {
+      <div class="ultimo-vacio">
+        <p>Aún no hay audios generados en esta sesión.</p>
+      </div>
+    }
+  </div>
+
+  <a class="cta-modelos" routerLink="/modelos">
+    ¿Buscas una voz única? <strong>Entrena tu propio modelo</strong>
+    <i class="ph ph-arrow-right" aria-hidden="true"></i>
+  </a>
 </section>

@@ -1,16 +1,80 @@
 <section class="modelos">
-  <h1>Modelos</h1>
-
-  @if (modelos.length === 0) {
-    <div class="vacio">
-      <p>No tienes modelos entrenados todavía.</p>
-      <a routerLink="/crear/voz" class="cta">Entrenar una voz</a>
+  <div class="cabecera">
+    <div class="titulo-bloque">
+      <h1>Tus modelos</h1>
+      <p>Las voces entrenadas que puedes usar para sintetizar.</p>
     </div>
-  } @else {
-    <ul class="lista">
-      @for (modelo of modelos; track modelo.id) {
-        <li>{{ modelo.nombre }} · {{ modelo.idioma }} · {{ modelo.estado }}</li>
-      }
-    </ul>
-  }
+    <a routerLink="/modelos/entrenar" class="cta">
+      <i class="ph ph-plus" aria-hidden="true"></i>
+      Entrenar modelo
+    </a>
+  </div>
+
+  <div class="filtros">
+    <div class="buscador">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="Buscar modelos..."
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event); pagina.set(1); cargar()"
+      />
+    </div>
+
+    <div class="selector">
+      <select
+        [ngModel]="tipo()"
+        (ngModelChange)="tipo.set($event); pagina.set(1); cargar()"
+      >
+        <option value="">Todos los tipos</option>
+        <option value="TTS">TTS</option>
+        <option value="VC">VC</option>
+      </select>
+      <i class="ph ph-caret-down" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <app-tabla
+    [columnas]="columnas()"
+    [filas]="items()"
+    [usarTexto]="'Usar'"
+    [mostrarDescarga]="false"
+    [trackID]="trackPorId"
+    [paginaActual]="pagina()"
+    [totalPaginas]="paginas()"
+    [total]="total()"
+    textoTotal="modelos"
+    vacioMensaje="No tienes modelos entrenados todavía"
+    (paginaAnterior)="cambiarPagina(-1)"
+    (paginaSiguiente)="cambiarPagina(1)"
+    (usar)="usar($event)"
+  />
+
+  <ng-template #tplNombre let-m>
+    <div class="texto-celda">
+      <p class="titulo">
+        <i class="ph ph-microphone-stage icono" aria-hidden="true"></i>
+        {{ m.name }}
+      </p>
+      <p class="sub">ID {{ m.models_id.slice(0, 8) }}</p>
+    </div>
+  </ng-template>
+
+  <ng-template #tplTipo let-m>
+    <span class="valor">{{ m.model_type }}</span>
+  </ng-template>
+
+  <ng-template #tplIdioma let-m>
+    <span class="valor">{{ idiomaTexto(m.lang) }}</span>
+  </ng-template>
+
+  <ng-template #tplVisibilidad let-m>
+    <span class="valor">{{ visibilidadTexto(m) }}</span>
+  </ng-template>
+
+  <ng-template #tplEstado let-m>
+    <span class="valor" [class.listo]="m.status === 'completed'" [class.error]="m.status === 'error'">
+      {{ estadoTexto(m.status) }}
+    </span>
+  </ng-template>
 </section>

@@ -1,0 +1,270 @@
+.tabla {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--borde);
+  background: var(--superficie);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--borde);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.fila:last-child {
+  border-bottom: none;
+}
+
+.fila:hover {
+  background: var(--superficie-hover);
+}
+
+.fila.seleccionada {
+  background: var(--superficie-hover);
+}
+
+.celda {
+  min-width: 0;
+}
+
+.celda.audio {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 3;
+  padding-right: 1rem;
+}
+
+.celda.tiny {
+  flex: 1;
+}
+
+.celda.medio {
+  flex: 2;
+}
+
+.celda.acciones-cab {
+  flex-shrink: 0;
+  width: 120px;
+}
+
+.celda.acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  width: 120px;
+  justify-content: flex-end;
+}
+
+.contenido-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.play i {
+  font-size: 0.7rem;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: var(--superficie-hover);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.play:hover {
+  border-color: var(--rosa-acento);
+}
+
+.play.sonando {
+  border-color: var(--rosa-acento);
+  color: var(--rosa-claro);
+}
+
+.texto-celda {
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  margin: 0.15rem 0 0;
+  color: var(--texto-secundario);
+  font-size: 0.78rem;
+}
+
+.valor {
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.valor.listo {
+  color: var(--exito);
+}
+
+.valor.procesando {
+  color: var(--rosa-claro);
+}
+
+.valor.error {
+  color: var(--error);
+}
+
+.vacia {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+.vacia p {
+  margin: 0;
+}
+
+.accion i {
+  font-size: 0.95rem;
+}
+
+.accion {
+  display: flex;
+  padding: 0.4rem;
+  background: none;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.accion:hover {
+  border-color: var(--rosa-acento);
+  color: var(--rosa-claro);
+}
+
+.accion.usar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background: none;
+  border: 1px solid var(--rosa-acento);
+  color: var(--rosa-acento);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.accion.usar:hover {
+  background: var(--rosa-acento);
+  color: var(--fondo);
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.flechas {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.flecha i {
+  font-size: 0.8rem;
+}
+
+.flecha {
+  display: flex;
+  padding: 0.4rem;
+  background: none;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.flecha:hover:not(:disabled) {
+  border-color: var(--rosa-acento);
+}
+
+.flecha:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .cabecera {
+    display: none;
+  }
+
+  .fila {
+    flex-wrap: wrap;
+  }
+
+  .celda.tiny {
+    flex: 0 0 33%;
+  }
+
+  .celda.medio {
+    flex: 0 0 50%;
+  }
+
+  .celda.acciones {
+    width: auto;
+    justify-content: flex-start;
+    margin-top: 0.5rem;
+  }
+}

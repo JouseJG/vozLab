@@ -15,4 +15,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/modelos/modelos').then((m) => m.Modelos),
   },
+  {
+    path: 'modelos/entrenar',
+    loadComponent: () =>
+      import('./pages/modelos/entrenar/entrenar').then((m) => m.Entrenar),
+  },
 ];
