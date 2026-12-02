@@ -11,3 +11,11 @@ def require_admin(request: Request) -> str:
     if not getattr(request.state, "is_admin", False):
         raise HTTPException(403, "se requiere rol de administrador")
     return request.state.user_id
+
+
+def require_user(request: Request) -> str:
+    """Devuelve el user_id autenticado (api key o sesion). Lanza 401 si no hay."""
+    user_id = getattr(request.state, "user_id", None)
+    if not user_id:
+        raise HTTPException(401, "autenticacion requerida")
+    return user_id

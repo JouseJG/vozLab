@@ -1,0 +1,88 @@
+<section class="mi-cuenta">
+  <div class="cabecera">
+    <h1>Mi cuenta</h1>
+    <p>Gestiona tus claves de API y tu contraseña.</p>
+  </div>
+
+  <div class="bloques">
+    <div class="bloque">
+      <div class="bloque-cab">
+        <h2>Claves de API</h2>
+        <p>Úsalas con la cabecera <code>x-api-key</code> para llamar a la API.</p>
+      </div>
+
+      @if (claveRecien(); as nueva) {
+        <div class="clave-nueva">
+          <p>Guárdala ahora. <strong>Ya no volverás a verla completa.</strong></p>
+          <div class="clave-fila">
+            <code>{{ nueva }}</code>
+            <button type="button" class="mini" (click)="copiar()">Copiar</button>
+          </div>
+        </div>
+      }
+
+      @if (aviso(); as a) {
+        <p class="aviso">{{ a }}</p>
+      }
+
+      <ul class="lista-claves">
+        @for (k of claves(); track k.key_id) {
+          <li>
+            <div class="clave-info">
+              <span class="nombre">{{ k.name }}</span>
+              <code class="prefijo">{{ k.key_prefix }}</code>
+            </div>
+            <button type="button" class="revocar" (click)="revocar(k.key_id)">
+              <i class="ph ph-trash" aria-hidden="true"></i> Revocar
+            </button>
+          </li>
+        } @empty {
+          <li class="vacia">Todavía no tienes claves de API.</li>
+        }
+      </ul>
+
+      <div class="crear-clave">
+        <input
+          type="text"
+          placeholder="Nombre (p. ej. Producción)"
+          [ngModel]="nuevoNombre()"
+          (ngModelChange)="nuevoNombre.set($event)"
+        />
+        <button type="button" class="primario" [disabled]="creando()" (click)="crear()">
+          {{ creando() ? 'Generando…' : 'Generar clave' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="bloque">
+      <div class="bloque-cab">
+        <h2>Cambiar contraseña</h2>
+        <p>Mínimo 8 caracteres.</p>
+      </div>
+
+      @if (passMsg(); as m) { <p class="exito">{{ m }}</p> }
+      @if (passError(); as e) { <p class="aviso">{{ e }}</p> }
+
+      <form (ngSubmit)="cambiarPass()" class="form-pass">
+        <label>
+          <span>Contraseña actual</span>
+          <input type="password" autocomplete="current-password"
+            [ngModel]="actual()" (ngModelChange)="actual.set($event)" name="actual" />
+        </label>
+        <label>
+          <span>Nueva contraseña</span>
+          <input type="password" autocomplete="new-password"
+            [ngModel]="nueva()" (ngModelChange)="nueva.set($event)" name="nueva" />
+        </label>
+        <label>
+          <span>Repite la nueva</span>
+          <input type="password" autocomplete="new-password"
+            [ngModel]="repite()" (ngModelChange)="repite.set($event)" name="repite" />
+        </label>
+        <button type="submit" class="primario" [disabled]="!passLista || guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar contraseña' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

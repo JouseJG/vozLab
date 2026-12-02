@@ -4,82 +4,79 @@
     Voz<span>Lab.</span>
   </button>
 
-  <nav class="tabs" role="tablist" aria-label="Navegación principal">
-    <button
-      class="tab"
-      role="tab"
-      type="button"
-      [attr.aria-selected]="vista() === 'crear'"
-      (click)="cambiar('crear')"
-    >
-      Crear
-    </button>
-    <button
-      class="tab"
-      role="tab"
-      type="button"
-      [attr.aria-selected]="vista() === 'audios'"
-      (click)="cambiar('audios')"
-    >
-      Audios
-    </button>
-    <button
-      class="tab"
-      role="tab"
-      type="button"
-      [attr.aria-selected]="vista() === 'modelos'"
-      (click)="cambiar('modelos')"
-    >
-      Modelos
-    </button>
-  </nav>
+  @if (auth.autenticado()) {
+    <nav class="tabs" role="tablist" aria-label="Navegación principal">
+      <button
+        class="tab"
+        role="tab"
+        type="button"
+        [attr.aria-selected]="vista() === 'crear'"
+        (click)="cambiar('crear')"
+      >
+        Crear
+      </button>
+      <button
+        class="tab"
+        role="tab"
+        type="button"
+        [attr.aria-selected]="vista() === 'audios'"
+        (click)="cambiar('audios')"
+      >
+        Audios
+      </button>
+      <button
+        class="tab"
+        role="tab"
+        type="button"
+        [attr.aria-selected]="vista() === 'modelos'"
+        (click)="cambiar('modelos')"
+      >
+        Modelos
+      </button>
+      @if (auth.esAdmin()) {
+        <button class="tab" role="tab" type="button" (click)="ir('/admin')">
+          Panel
+        </button>
+      }
+    </nav>
+  }
 
   <div class="cuenta">
-    <span class="creditos">{{ creditos | number }} <small>créditos</small></span>
+    @if (auth.autenticado()) {
+      <span class="creditos">{{ creditos | number }} <small>créditos</small></span>
 
-    <div class="menu-cuenta">
-      <button
-        class="mi-cuenta"
-        type="button"
-        [class.conectado]="api.autorizados()"
-        [attr.aria-expanded]="abierto()"
-        (click)="toggle()"
-      >
-        Mi cuenta
-        <i class="ph ph-caret-down" aria-hidden="true"></i>
-      </button>
+      <div class="menu-cuenta">
+        <button
+          class="mi-cuenta conectado"
+          type="button"
+          [attr.aria-expanded]="abierto()"
+          (click)="toggle()"
+        >
+          {{ auth.nombre() }}
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </button>
 
-      @if (abierto()) {
-        <div class="fondo" (click)="toggle()"></div>
-        <div class="desplegable">
-          <p class="titulo">API Key</p>
-          @if (api.error(); as err) {
-            <p class="aviso">{{ err }}</p>
-          } @else {
-            <p class="conectado-texto">
-              Conectado<code>{{ claveGuardada() }}</code>
-            </p>
-          }
-
-          <label>
-            <span>API Key</span>
-            <input
-              type="password"
-              autocomplete="off"
-              placeholder="xxxxxxxxxxxxxxxxxxxxxxxx"
-              [ngModel]="claveTemporal()"
-              (ngModelChange)="claveTemporal.set($event)"
-              (keyup.enter)="guardar()"
-            />
-          </label>
-
-          <div class="acciones">
-            <button type="button" class="primario" [disabled]="!claveTemporal().trim()" (click)="guardar()">
-              Guardar
-            </button>
+        @if (abierto()) {
+          <div class="fondo" (click)="toggle()"></div>
+          <div class="desplegable">
+            <p class="titulo">Cuenta</p>
+            <p class="conectado-texto">{{ auth.user()?.email }}</p>
+            <div class="menu-lista">
+              <button type="button" (click)="ir('/mi-cuenta')">
+                <i class="ph ph-key" aria-hidden="true"></i> Mis claves API
+              </button>
+              @if (auth.esAdmin()) {
+                <button type="button" (click)="ir('/admin')">
+                  <i class="ph ph-gauge" aria-hidden="true"></i> Panel admin
+                </button>
+              }
+              <button type="button" class="salir" (click)="salir()">
+                <i class="ph ph-sign-out" aria-hidden="true"></i> Cerrar sesión
+              </button>
+            </div>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    }
   </div>
 </header>

@@ -12,8 +12,6 @@ La api key se devuelve UNA sola vez (la respuesta); la BD solo guarda
 su hash. El cliente debe guardarla.
 """
 
-import hashlib
-import secrets
 import re
 from datetime import datetime, timezone
 
@@ -23,6 +21,7 @@ from pydantic import BaseModel, Field, field_validator
 from .utils.dbManager import DBManager
 from .utils.guards import require_admin
 from .utils.limiter import limiter
+from .utils.security import gen_api_key, hash_password
 
 router = APIRouter()
 db = DBManager()
@@ -45,10 +44,6 @@ class UserCreateRequest(BaseModel):
         return v
 
 
-def _hash_pw(salt: str, password: str) -> str:
-    return hashlib.sha256((salt + password).encode()).hexdigest()
-
-
 @router.post("/admin/users")
 @limiter.limit("60/minute")
 def create_user(request: Request, req: UserCreateRequest):
@@ -59,9 +54,7 @@ def create_user(request: Request, req: UserCreateRequest):
         raise HTTPException(409, "email ya registrado")
 
     users_id = db.new_id()
-    api_key = secrets.token_hex(20)
-    key_id = db.new_id()
-    salt = secrets.token_hex(16)
+    api_key = gen_api_key()
     now = datetime.now(timezone.utc)
 
     db.insert("users", {
@@ -70,13 +63,14 @@ def create_user(request: Request, req: UserCreateRequest):
         "name": req.name,
         "created_at": now,
         "updated_at": now,
-        "passwordHash": _hash_pw(salt, req.password),
-        "passwordSalt": salt,
+        "passwordHash": hash_password(req.password),
         "is_admin": bool(req.is_admin),
+        "is_active": True,
     })
     db.insert("api_keys", {
-        "key_id": key_id,
+        "key_id": db.new_id(),
         "key": api_key,
+        "name": "inicial",
         "user_id": users_id,
         "created_at": now,
     })

@@ -110,9 +110,7 @@ export class Crear {
   });
 
   constructor() {
-    if (this.api.autorizados()) {
-      this.api.cargarModelos();
-    }
+    this.api.cargarModelos();
     effect(() => {
       const audio = this.ultimoAudio();
       if (!audio) return;

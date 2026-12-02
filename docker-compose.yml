@@ -41,6 +41,10 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_SECURE: "false"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SESSION_TTL_SECONDS: "28800"
+      COOKIE_SECURE: "false"
     depends_on:
       - mongo
       - minio

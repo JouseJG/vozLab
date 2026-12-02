@@ -1,0 +1,69 @@
+<section class="auth">
+  <div class="tarjeta">
+    <div class="marca">
+      <img src="logo.svg" alt="" width="34" height="34" />
+      Voz<span>Lab.</span>
+    </div>
+
+    @if (enviado()) {
+      <h1>Solicitud enviada</h1>
+      <p class="exito">
+        Hemos registrado tu solicitud. Un administrador la revisará y te hará
+        llegar tus credenciales de acceso.
+      </p>
+      <p class="pie"><a routerLink="/login">Volver al inicio de sesión</a></p>
+    } @else {
+      <h1>Solicitar acceso</h1>
+      <p class="sub">VozLab es solo por invitación. Rellena y un admin te dará de alta.</p>
+
+      @if (error(); as err) {
+        <p class="aviso">{{ err }}</p>
+      }
+
+      <form (ngSubmit)="enviar()" class="form">
+        <label>
+          <span>Nombre</span>
+          <input
+            type="text"
+            autocomplete="name"
+            placeholder="Tu nombre"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="name"
+          />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input
+            type="email"
+            autocomplete="email"
+            placeholder="tu@correo.com"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            name="email"
+          />
+        </label>
+
+        <label>
+          <span>Para qué lo quieres (opcional)</span>
+          <textarea
+            rows="3"
+            placeholder="Cuéntanos brevemente tu caso de uso"
+            [ngModel]="message()"
+            (ngModelChange)="message.set($event)"
+            name="message"
+          ></textarea>
+        </label>
+
+        <button type="submit" class="primario" [disabled]="!listo || enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+        </button>
+      </form>
+
+      <p class="pie">
+        ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+      </p>
+    }
+  </div>
+</section>

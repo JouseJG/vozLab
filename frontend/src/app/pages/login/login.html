@@ -1,0 +1,49 @@
+<section class="auth">
+  <div class="tarjeta">
+    <div class="marca">
+      <img src="logo.svg" alt="" width="34" height="34" />
+      Voz<span>Lab.</span>
+    </div>
+    <h1>Inicia sesión</h1>
+    <p class="sub">Acceso solo por invitación. Pide una cuenta si no la tienes.</p>
+
+    @if (error(); as err) {
+      <p class="aviso">{{ err }}</p>
+    }
+
+    <form (ngSubmit)="enviar()" class="form">
+      <label>
+        <span>Email</span>
+        <input
+          type="email"
+          autocomplete="username"
+          placeholder="tu@correo.com"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="email"
+        />
+      </label>
+
+      <label>
+        <span>Contraseña</span>
+        <input
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          name="password"
+        />
+      </label>
+
+      <button type="submit" class="primario" [disabled]="!listo || enviando()">
+        {{ enviando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+
+    <p class="pie">
+      ¿Sin cuenta?
+      <a routerLink="/solicitar">Solicitar acceso</a>
+    </p>
+  </div>
+</section>

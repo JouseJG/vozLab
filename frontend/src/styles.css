@@ -42,3 +42,132 @@ a {
 button {
   font-family: inherit;
 }
+
+/* --- Pantallas de acceso (login / solicitar) --- */
+.auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.auth .tarjeta {
+  width: 100%;
+  max-width: 400px;
+  padding: 2rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 40%);
+}
+
+.auth .marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+}
+
+.auth .marca span {
+  color: var(--rosa-acento);
+}
+
+.auth h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth .sub {
+  margin: 0 0 1.25rem;
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+
+.auth .aviso {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  background: color-mix(in srgb, var(--error) 15%, transparent);
+  border: 1px solid var(--error);
+  border-radius: 8px;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+
+.auth .exito {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  background: color-mix(in srgb, var(--exito) 15%, transparent);
+  border: 1px solid var(--exito);
+  border-radius: 8px;
+  color: var(--exito);
+  font-size: 0.85rem;
+}
+
+.auth .form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.auth .form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.auth .form input,
+.auth .form textarea {
+  padding: 0.6rem 0.75rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.auth .form input:focus,
+.auth .form textarea:focus {
+  outline: none;
+  border-color: var(--rosa-acento);
+}
+
+.auth .primario {
+  margin-top: 0.35rem;
+  padding: 0.65rem 1rem;
+  background: var(--rosa-acento);
+  border: none;
+  border-radius: 8px;
+  color: var(--fondo);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.auth .primario:hover:not(:disabled) {
+  background: var(--rosa-claro);
+}
+
+.auth .primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth .pie {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}

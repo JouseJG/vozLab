@@ -23,11 +23,12 @@ COLLECTIONS = {
     "masks": [("masks_id", 1), ("object_id", 1)],
     "api_keys": [("key", 1)],
     "log_requests": [("user_id", 1), ("endpoint", 1)],
+    "access_requests": [("email", 1), ("created_at", -1)],
 }
 
 # campos NO unicos de cada coleccion (el resto de *_id/clave son unicos)
 NON_UNIQUE_INDEX = {"log_requests": {"user_id", "endpoint"}, "infers": {"job_start_time"},
-                    "trains": {"job_start_time"}}
+                    "trains": {"job_start_time"}, "access_requests": {"email", "created_at"}}
 
 
 class MongoConnector:
@@ -107,6 +108,14 @@ class MongoConnector:
                 [("created_at", -1)],
                 name="recent",
             )
+        elif name == "access_requests":
+            # evita solicitudes duplicadas pendientes del mismo email
+            collection.create_index(
+                [("email", 1)],
+                name="pending_unique",
+                unique=True,
+                partialFilterExpression={"status": "pending"},
+            )
 
     @staticmethod
     def _ensure_index(collection, field: str, direction: int, unique: bool) -> None:
@@ -121,28 +130,34 @@ class MongoConnector:
 
     def _create_admin(self, db) -> None:
         """Crea el usuario admin inicial (is_admin=True) + su api key."""
-        import hashlib
         import secrets
         import uuid
         from datetime import datetime, timezone
 
+        from .security import hash_password
+
         password = os.getenv("ADMIN_PASSWORD", "admin")
-        salt = secrets.token_hex(16)
-        pw_hash = hashlib.sha256((salt + password).encode()).hexdigest()
         users_id = str(uuid.uuid4())
-        api_key = secrets.token_hex(20)
+        api_key = "voz_" + secrets.token_hex(20)
+        now = datetime.now(timezone.utc)
 
         db["users"].insert_one({
             "users_id": users_id,
             "email": "admin@vozlab.local",
             "name": "admin",
-            "created_at": datetime.now(timezone.utc),
-            "updated_at": datetime.now(timezone.utc),
-            "passwordHash": pw_hash,
-            "passwordSalt": salt,
+            "created_at": now,
+            "updated_at": now,
+            "passwordHash": hash_password(password),
             "is_admin": True,
+            "is_active": True,
         })
-        db["api_keys"].insert_one({"key": api_key, "user_id": users_id})
+        db["api_keys"].insert_one({
+            "key_id": str(uuid.uuid4()),
+            "key": api_key,
+            "name": "bootstrap",
+            "user_id": users_id,
+            "created_at": now,
+        })
         print(f"[INIT] usuario admin creado (apikey: {api_key})")
         from .modelCatalog import ensure_default_models
 

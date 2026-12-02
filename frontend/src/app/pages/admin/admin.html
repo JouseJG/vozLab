@@ -1,0 +1,178 @@
+<section class="admin">
+  <div class="cabecera">
+    <div>
+      <h1>Panel de administración</h1>
+      <p>Gestiona accesos, usuarios y actividad de VozLab.</p>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button [class.activo]="tab() === 'solicitudes'" (click)="cambiar('solicitudes')">Solicitudes</button>
+    <button [class.activo]="tab() === 'usuarios'" (click)="cambiar('usuarios')">Usuarios</button>
+    <button [class.activo]="tab() === 'inferencias'" (click)="cambiar('inferencias')">Inferencias</button>
+    <button [class.activo]="tab() === 'modelos'" (click)="cambiar('modelos')">Modelos</button>
+    <button [class.activo]="tab() === 'logs'" (click)="cambiar('logs')">Registro</button>
+  </nav>
+
+  @if (banner(); as b) {
+    <div class="credenciales">
+      <div class="cred-cab">
+        <strong>Cuenta creada para {{ b.email }}</strong>
+        <button type="button" class="mini" (click)="cerrarBanner()">Cerrar</button>
+      </div>
+      <p>Hazle llegar estos datos. <em>La contraseña y la clave solo se muestran ahora.</em></p>
+      @if (b.password) {
+        <div class="cred-fila"><span>Contraseña</span><code>{{ b.password }}</code></div>
+      }
+      @if (b.api_key) {
+        <div class="cred-fila"><span>API key</span><code>{{ b.api_key }}</code></div>
+      }
+    </div>
+  }
+
+  @if (aviso(); as a) {
+    <p class="aviso">{{ a }}</p>
+  }
+
+  <!-- SOLICITUDES -->
+  @if (tab() === 'solicitudes') {
+    <div class="lista">
+      @for (s of solicitudes(); track s.requests_id) {
+        <div class="fila-card">
+          <div class="card-cab">
+            <div>
+              <p class="titulo">{{ s.name }}</p>
+              <p class="sub">{{ s.email }} · {{ fecha(s.created_at) }}</p>
+            </div>
+          </div>
+          @if (s.message) { <p class="mensaje">{{ s.message }}</p> }
+          <div class="aprobar">
+            <input
+              type="text"
+              placeholder="Contraseña temporal (opcional)"
+              [ngModel]="passAprobar()[s.requests_id] || ''"
+              (ngModelChange)="setPass(s, $event)"
+            />
+            <label class="check">
+              <input
+                type="checkbox"
+                [ngModel]="adminAprobar()[s.requests_id] || false"
+                (ngModelChange)="setAdmin(s, $event)"
+              />
+              admin
+            </label>
+            <button type="button" class="primario" (click)="aprobar(s)">Aprobar y crear</button>
+            <button type="button" class="secundario" (click)="rechazar(s)">Rechazar</button>
+          </div>
+        </div>
+      } @empty {
+        <p class="vacia">No hay solicitudes pendientes.</p>
+      }
+    </div>
+  }
+
+  <!-- USUARIOS -->
+  @if (tab() === 'usuarios') {
+    <div class="buscador">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="Buscar por nombre o email..."
+        [ngModel]="buscarUsuario()"
+        (ngModelChange)="onBuscar($event)"
+      />
+    </div>
+    <table class="tabla">
+      <thead>
+        <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Alta</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (u of usuarios(); track u.users_id) {
+          <tr>
+            <td>
+              <p class="titulo">{{ u.name }}</p>
+              <p class="sub">{{ u.email }}</p>
+            </td>
+            <td>
+              <label class="check">
+                <input type="checkbox" [ngModel]="u.is_admin" (ngModelChange)="promover(u, $event)" />
+                admin
+              </label>
+            </td>
+            <td>
+              <span class="badge" [class.ok]="u.is_active" [class.no]="!u.is_active">
+                {{ u.is_active ? 'Activo' : 'Desactivado' }}
+              </span>
+            </td>
+            <td class="sub">{{ fecha(u.created_at) }}</td>
+            <td class="right">
+              <button type="button" class="secundario" (click)="activar(u, !u.is_active)">
+                {{ u.is_active ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vacia">Sin usuarios.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <!-- INFERENCIAS -->
+  @if (tab() === 'inferencias') {
+    <table class="tabla">
+      <thead><tr><th>ID</th><th>Tipo</th><th>Modelo</th><th>Usuario</th><th>Estado</th><th>Fecha</th></tr></thead>
+      <tbody>
+        @for (i of inferencias(); track i.infers_id) {
+          <tr>
+            <td class="sub">{{ i.infers_id?.slice(0, 8) || '—' }}</td>
+            <td>{{ i.infer_type }}</td>
+            <td>{{ i.model_name || '—' }}</td>
+            <td class="sub">{{ i.owner_email || '—' }}</td>
+            <td><span class="badge" [class.ok]="i.status === 'completed'" [class.no]="i.status === 'error'">{{ i.status }}</span></td>
+            <td class="sub">{{ fecha(i.job_start_time ?? null) }}</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="vacia">Sin inferencias.</td></tr> }
+      </tbody>
+    </table>
+  }
+
+  <!-- MODELOS -->
+  @if (tab() === 'modelos') {
+    <table class="tabla">
+      <thead><tr><th>Modelo</th><th>Tipo</th><th>Acceso</th><th>Usuario</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (m of modelos(); track m.models_id) {
+          <tr>
+            <td class="titulo">{{ m.name }}</td>
+            <td>{{ m.model_type }}</td>
+            <td>{{ m.is_public ? 'Público' : 'Privado' }}</td>
+            <td class="sub">{{ m.owner_email || '—' }}</td>
+            <td><span class="badge" [class.ok]="m.status === 'completed'" [class.no]="m.status === 'error'">{{ m.status }}</span></td>
+          </tr>
+        } @empty { <tr><td colspan="5" class="vacia">Sin modelos.</td></tr> }
+      </tbody>
+    </table>
+  }
+
+  <!-- LOGS -->
+  @if (tab() === 'logs') {
+    <table class="tabla">
+      <thead><tr><th>Usuario</th><th>Método</th><th>Endpoint</th><th>Código</th><th>ms</th><th>Fecha</th></tr></thead>
+      <tbody>
+        @for (l of logs(); track l.request_id) {
+          <tr>
+            <td class="sub">{{ l.email || '—' }}</td>
+            <td>{{ l.method }}</td>
+            <td class="sub">{{ l.endpoint }}</td>
+            <td><span class="badge" [class.ok]="l.http_code < 400" [class.no]="l.http_code >= 400">{{ l.http_code }}</span></td>
+            <td class="sub">{{ l.response_time }}</td>
+            <td class="sub">{{ fecha(l.created_at) }}</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="vacia">Sin registros.</td></tr> }
+      </tbody>
+    </table>
+  }
+
+  @if (cargando()) { <p class="cargando">Cargando…</p> }
+</section>

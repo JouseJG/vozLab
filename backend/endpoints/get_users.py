@@ -19,11 +19,14 @@ import re
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .utils.dbManager import DBManager
 from .utils.guards import require_admin
 from .utils.limiter import limiter
+from .utils.security import gen_api_key
+
+from .me import KeyCreate  # reutiliza el esquema de creacion de clave
 
 router = APIRouter()
 db = DBManager()
@@ -112,7 +115,69 @@ def list_user_keys(request: Request, users_id: str):
         key_val = kd.get("key") or ""
         items.append({
             "key_id": kd.get("key_id") or kd.get("_id"),
+            "name": kd.get("name") or "API",
             "key_prefix": key_val[:8] + "..." if len(key_val) > 8 else key_val,
             "created_at": _iso(kd.get("created_at")),
         })
     return {"users_id": users_id, "items": items}
+
+
+class UserPatch(BaseModel):
+    is_admin: bool | None = None
+    is_active: bool | None = None
+
+
+@router.patch("/admin/users/{users_id}")
+@limiter.limit("600/minute")
+def patch_user(request: Request, users_id: str, body: UserPatch):
+    """Activa/desactiva o promueve/retrocede a un usuario. Solo admin."""
+    admin_id = require_admin(request)
+    doc = db.find("users", {"users_id": users_id})
+    if not doc:
+        raise HTTPException(404, "usuario no encontrado")
+
+    update: dict = {}
+    if body.is_admin is not None:
+        # evita que el admin se quite el propio rol y se quede fuera
+        if users_id == admin_id and body.is_admin is False:
+            raise HTTPException(400, "no puedes quitarte tu propio rol de admin")
+        update["is_admin"] = bool(body.is_admin)
+    if body.is_active is not None:
+        if users_id == admin_id and body.is_active is False:
+            raise HTTPException(400, "no puedes desactivar tu propia cuenta")
+        update["is_active"] = bool(body.is_active)
+
+    if not update:
+        raise HTTPException(400, "no hay cambios")
+    update["updated_at"] = datetime.now(timezone.utc)
+    db.update("users", {"users_id": users_id}, update)
+    return _public({**doc, **update})
+
+
+@router.post("/admin/users/{users_id}/keys")
+@limiter.limit("60/minute")
+def admin_create_key(request: Request, users_id: str, body: KeyCreate):
+    """Crea una api key para un usuario. Devuelve el valor UNA vez."""
+    require_admin(request)
+    if not db.find("users", {"users_id": users_id}):
+        raise HTTPException(404, "usuario no encontrado")
+
+    api_key = gen_api_key()
+    key_id = db.new_id()
+    db.insert("api_keys", {
+        "key_id": key_id,
+        "key": api_key,
+        "name": body.name.strip(),
+        "user_id": users_id,
+        "created_at": datetime.now(timezone.utc),
+    })
+    return {"key_id": key_id, "name": body.name.strip(), "api_key": api_key}
+
+
+@router.delete("/admin/users/{users_id}/keys/{key_id}")
+@limiter.limit("600/minute")
+def admin_revoke_key(request: Request, users_id: str, key_id: str):
+    require_admin(request)
+    if not db.delete("api_keys", {"key_id": key_id, "user_id": users_id}):
+        raise HTTPException(404, "clave no encontrada")
+    return {"mensaje": "clave revocada"}

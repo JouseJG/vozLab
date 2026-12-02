@@ -1,57 +1,9 @@
 import {
   HttpClient,
   HttpErrorResponse,
-  HttpHandlerFn,
-  HttpEvent,
   HttpParams,
-  HttpRequest,
 } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Observable, tap, throwError } from 'rxjs';
-
-const CLAVE = 'vozlab.api_key';
-
-const CLAVE_DESARROLLO = 'a8bd7d828b2c4a996fde2c7ab214e6d2f1f11c0d';
-
-export function apiKey(): string | null {
-  return localStorage.getItem(CLAVE) ?? CLAVE_DESARROLLO;
-}
-
-export function setApiKey(valor: string): void {
-  localStorage.setItem(CLAVE, valor.trim());
-}
-
-export function borrarApiKey(): void {
-  localStorage.removeItem(CLAVE);
-}
-
-export class ApiKeyError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message);
-  }
-}
-
-export function apiKeyInterceptor(
-  req: HttpRequest<unknown>,
-  next: HttpHandlerFn,
-): Observable<HttpEvent<unknown>> {
-  const clave = apiKey();
-  if (!clave) {
-    return throwError(
-      () => new ApiKeyError(401, 'Falta la API key. Añádela en Mi cuenta.'),
-    );
-  }
-  return next(req.clone({ setHeaders: { 'x-api-key': clave } })).pipe(
-    tap({
-      error: (err) => {
-        if (err instanceof HttpErrorResponse && err.status === 403) {
-          borrarApiKey();
-          window.dispatchEvent(new CustomEvent('vozlab:unauthorized'));
-        }
-      },
-    }),
-  );
-}
+import { Injectable, effect, inject, signal } from '@angular/core';
 
 export interface Modelo {
   models_id: string;
@@ -127,21 +79,63 @@ export interface EntrenoResponse {
   job_start_time?: string;
 }
 
+export interface ApiKeyMeta {
+  key_id: string;
+  name: string;
+  key_prefix: string;
+  created_at: string | null;
+}
+
+export interface UsuarioAdmin {
+  users_id: string;
+  email: string;
+  name: string;
+  is_admin: boolean;
+  is_active: boolean;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface Solicitud {
+  requests_id: string;
+  email: string;
+  name: string;
+  message: string | null;
+  status: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface LogPeticion {
+  request_id: string;
+  email: string | null;
+  method: string;
+  endpoint: string;
+  http_code: number;
+  response_time: number;
+  created_at: string | null;
+}
+
+export interface Pagina<T> {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+  items: T[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly base = '/api';
   private readonly http = inject(HttpClient);
   private _pendiente: string | null = null;
 
-  readonly autorizados = signal(false);
   readonly modelos = signal<Modelo[]>([]);
   readonly historial = signal<InferResponse[]>([]);
   readonly ultimoAudio = signal<InferResponse | null>(null);
   readonly error = signal<string | null>(null);
   readonly modeloSeleccionado = signal<Modelo | null>(null);
   readonly entreno = signal<EntrenoResponse | null>(null);
-
-  readonly tieneClave = computed(() => !!apiKey());
 
   constructor() {
     effect(() => {
@@ -153,35 +147,14 @@ export class ApiService {
         this.modeloSeleccionado.set(encontrado);
       }
     });
-    window.addEventListener('vozlab:unauthorized', () => {
-      this.autorizados.set(false);
-    });
-    if (apiKey()) {
-      this.probar(apiKey()!);
-    }
   }
 
-  probar(clave: string): void {
-    setApiKey(clave);
-    this.http
-      .get<{ items: unknown[] }>(`${this.base}/models`, {
-        params: { limit: '1' },
-      })
-      .subscribe({
-        next: () => {
-          this.autorizados.set(true);
-          this.error.set(null);
-          this.cargarModelos();
-          this.cargarAudios();
-        },
-        error: (err: HttpErrorResponse) => {
-          if (err.status === 403) {
-            this.error.set('API Key no válida.');
-          } else {
-            this.error.set('No se pudo conectar con la API.');
-          }
-        },
-      });
+  /** Carga los datos iniciales tras validar la sesion. */
+  cargarDatos(): void {
+    this.modelos.set([]);
+    this.error.set(null);
+    this.cargarModelos();
+    this.cargarAudios();
   }
 
   cargarModelos(): void {
@@ -438,9 +411,103 @@ export class ApiService {
     });
   }
 
+  // --- Claves API propias (usuario autenticado) ---
+  misClaves() {
+    return this.http.get<{ items: ApiKeyMeta[] }>(`${this.base}/me/keys`);
+  }
+
+  crearClave(name: string) {
+    return this.http.post<{ key_id: string; name: string; api_key: string }>(
+      `${this.base}/me/keys`,
+      { name },
+    );
+  }
+
+  revocarClave(keyId: string) {
+    return this.http.delete<{ mensaje: string }>(`${this.base}/me/keys/${keyId}`);
+  }
+
+  cambiarContrasena(actual: string, nueva: string) {
+    return this.http.post<{ mensaje: string }>(`${this.base}/auth/password`, {
+      current_password: actual,
+      new_password: nueva,
+    });
+  }
+
+  // --- Solicitud de cuenta (publico) ---
+  solicitarCuenta(email: string, name: string, message?: string) {
+    return this.http.post<{ status: string; mensaje: string }>(
+      `${this.base}/auth/request`,
+      { email, name, message: message || null },
+    );
+  }
+
+  // --- Panel de administracion ---
+  adminSolicitudes(page = 1, status = 'pending') {
+    return this.http.get<Pagina<Solicitud>>(`${this.base}/admin/requests`, {
+      params: { page: String(page), status },
+    });
+  }
+
+  aprobarSolicitud(id: string, cuerpo: { password?: string; is_admin?: boolean }) {
+    return this.http.post<{
+      users_id: string;
+      email: string;
+      name: string;
+      password: string;
+      api_key: string;
+    }>(`${this.base}/admin/requests/${id}/approve`, cuerpo);
+  }
+
+  rechazarSolicitud(id: string) {
+    return this.http.post<{ mensaje: string }>(
+      `${this.base}/admin/requests/${id}/reject`,
+      {},
+    );
+  }
+
+  adminUsuarios(page = 1, search?: string) {
+    const params: Record<string, string> = { page: String(page), limit: '20' };
+    if (search) params['search'] = search;
+    return this.http.get<Pagina<UsuarioAdmin>>(`${this.base}/admin/users`, {
+      params,
+    });
+  }
+
+  adminCambiarUsuario(id: string, cambios: { is_admin?: boolean; is_active?: boolean }) {
+    return this.http.patch<UsuarioAdmin>(`${this.base}/admin/users/${id}`, cambios);
+  }
+
+  adminCrearClave(id: string, name: string) {
+    return this.http.post<{ key_id: string; api_key: string }>(
+      `${this.base}/admin/users/${id}/keys`,
+      { name },
+    );
+  }
+
+  adminInferencias(page = 1) {
+    return this.http.get<Pagina<InferResponse & { owner_email?: string }>>(
+      `${this.base}/admin/inference`,
+      { params: { page: String(page) } },
+    );
+  }
+
+  adminModelos(page = 1) {
+    return this.http.get<Pagina<Modelo & { owner_email?: string }>>(
+      `${this.base}/admin/models`,
+      { params: { page: String(page) } },
+    );
+  }
+
+  adminLogs(page = 1) {
+    return this.http.get<Pagina<LogPeticion>>(`${this.base}/admin/logs`, {
+      params: { page: String(page) },
+    });
+  }
+
   private mensajeError(err: HttpErrorResponse): string {
     if (err.status === 401 || err.status === 403) {
-      return 'API Key no válida o sin permisos.';
+      return 'No autorizado. Vuelve a iniciar sesión o te faltan permisos.';
     }
     const detalle = err.error?.detail ?? err.error?.message;
     return typeof detalle === 'string'
