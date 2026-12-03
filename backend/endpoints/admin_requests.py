@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from .utils import mailer
 from .utils.dbManager import DBManager
 from .utils.guards import require_admin
 from .utils.limiter import limiter
@@ -120,9 +121,15 @@ def approve(request: Request, requests_id: str, body: ApproveRequest):
         "updated_at": now,
     })
 
+    # aviso por correo (no-op si no hay SMTP configurado)
+    try:
+        enviado = mailer.notificar_alta(email, name, password, api_key)
+    except Exception:
+        enviado = False
+
     return {
         "users_id": users_id, "email": email, "name": name,
-        "password": password, "api_key": api_key,
+        "password": password, "api_key": api_key, "email_sent": enviado,
     }
 
 

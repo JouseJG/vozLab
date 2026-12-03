@@ -60,6 +60,17 @@ def test_api_key_prefixed(security):
     assert len(k) > 20
 
 
+def test_mailer_disabled_sin_host(monkeypatch):
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    sys.path.insert(0, str(BACKEND / "endpoints"))
+    from utils import mailer
+
+    assert mailer.disponible() is False
+    # con SMTP vacio no intenta conectar y devuelve False
+    assert mailer.enviar_para("x@y.com", "asunto", "texto") is False
+    assert mailer.notificar_alta("x@y.com", "X", "pass", "voz_abc") is False
+
+
 def test_routes_registered(monkeypatch):
     """Al importar main (con Mongo simulado) las nuevas rutas existen."""
     monkeypatch.setattr("pymongo.MongoClient", MagicMock())

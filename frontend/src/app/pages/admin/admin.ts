@@ -27,6 +27,7 @@ interface Credenciales {
   email: string;
   password?: string;
   api_key?: string;
+  emailSent?: boolean;
 }
 
 @Component({
@@ -232,7 +233,7 @@ export class Admin {
       .aprobarSolicitud(s.requests_id, { is_admin: !!this.adminAprobar()[s.requests_id] })
       .subscribe({
         next: (r) => {
-          this.banner.set({ email: r.email, password: r.password, api_key: r.api_key });
+          this.banner.set({ email: r.email, password: r.password, api_key: r.api_key, emailSent: r.email_sent });
           this.solicitudes.update((prev) => prev.filter((x) => x.requests_id !== s.requests_id));
         },
         error: (err: HttpErrorResponse) => this.aviso.set(err.error?.detail ?? 'No se pudo aprobar.'),

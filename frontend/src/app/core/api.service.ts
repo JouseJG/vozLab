@@ -456,6 +456,7 @@ export class ApiService {
       name: string;
       password: string;
       api_key: string;
+      email_sent: boolean;
     }>(`${this.base}/admin/requests/${id}/approve`, cuerpo);
   }
 

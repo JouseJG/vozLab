@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
+from .utils import mailer
 from .utils.dbManager import DBManager
 from .utils.guards import require_admin
 from .utils.limiter import limiter
@@ -75,10 +76,17 @@ def create_user(request: Request, req: UserCreateRequest):
         "created_at": now,
     })
 
+    # aviso por correo (no-op si no hay SMTP configurado)
+    try:
+        enviado = mailer.notificar_alta(req.email, req.name, req.password, api_key)
+    except Exception:
+        enviado = False
+
     return {
         "users_id": users_id,
         "email": req.email,
         "name": req.name,
         "is_admin": bool(req.is_admin),
         "api_key": api_key,
+        "email_sent": enviado,
     }

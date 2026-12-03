@@ -20,7 +20,11 @@
         <strong>Cuenta creada para {{ b.email }}</strong>
         <button type="button" class="mini" (click)="cerrarBanner()">Cerrar</button>
       </div>
-      <p>Hazle llegar estos datos. <em>La contraseña y la clave solo se muestran ahora.</em></p>
+      @if (b.emailSent) {
+        <p class="cred-envio ok">Correo de bienvenida enviado a {{ b.email }}.</p>
+      } @else {
+        <p class="cred-envio">No se pudo enviar el correo (falta configurar SMTP). Hazle llegar estos datos a mano; <em>la contraseña y la clave solo se muestran ahora.</em></p>
+      }
       @if (b.password) {
         <div class="cred-fila">
           <span>Contraseña</span>
