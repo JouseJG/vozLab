@@ -12,9 +12,9 @@ Endpoints:
 """
 
 import re
-from datetime import datetime
+from datetime import datetime, time, timedelta, timezone
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from .utils.dbManager import DBManager
 from .utils.guards import require_admin
@@ -38,6 +38,38 @@ def _emails_by_ids(user_ids: list) -> dict:
     return {d["users_id"]: d.get("email") for d in docs}
 
 
+def _user_ids_by_email(texto: str | None) -> list | None:
+    """Ids de usuarios cuyo email coincide (parcial, case-insensitive).
+
+    Devuelve None si no hay filtro (caller no debe restringir) y [] si el
+    filtro no casa con nadie (caller debe devolver vacio).
+    """
+    if not texto:
+        return None
+    rx = {"$regex": re.escape(texto), "$options": "i"}
+    return [d["users_id"] for d in db.find_all("users", {"email": rx})]
+
+
+def _rango_fechas(desde: str | None, hasta: str | None) -> dict:
+    """Filtro de rango para job_start_time a partir de fechas YYYY-MM-DD."""
+    rango = {}
+    if desde:
+        try:
+            d = datetime.fromisoformat(desde)
+        except ValueError:
+            raise HTTPException(400, "fecha 'desde' invalida (usa AAAA-MM-DD)")
+        rango["$gte"] = d.replace(tzinfo=timezone.utc)
+    if hasta:
+        try:
+            d = datetime.fromisoformat(hasta)
+        except ValueError:
+            raise HTTPException(400, "fecha 'hasta' invalida (usa AAAA-MM-DD)")
+        # hasta inclusivo: inicio del dia siguiente
+        inicio = d.replace(tzinfo=timezone.utc)
+        rango["$lt"] = inicio + timedelta(days=1)
+    return rango
+
+
 @router.get("/admin/inference")
 @limiter.limit("1000/minute")
 def admin_inference(
@@ -46,6 +78,9 @@ def admin_inference(
     limit: int = Query(20, ge=1, le=100),
     status: str | None = Query(None, pattern="^(pending|processing|completed|error)$"),
     type: str | None = Query(None, pattern="^(TTS|VC)$"),
+    owner: str | None = Query(None, min_length=1, max_length=200),
+    date_from: str | None = Query(None, alias="dateFrom"),
+    date_to: str | None = Query(None, alias="dateTo"),
 ):
     require_admin(request)
     query = {}
@@ -53,6 +88,14 @@ def admin_inference(
         query["status"] = status
     if type:
         query["infer_type"] = type
+    ids = _user_ids_by_email(owner)
+    if ids is not None:
+        if not ids:
+            return {"page": page, "limit": limit, "total": 0, "pages": 0, "items": []}
+        query["infer_propietary"] = {"$in": ids}
+    rango = _rango_fechas(date_from, date_to)
+    if rango:
+        query["job_start_time"] = rango
 
     total = db.count("infers", query)
     docs = db.find_page("infers", query, sort_by="job_start_time",
@@ -135,11 +178,20 @@ def admin_logs(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=200),
     search: str | None = Query(None, min_length=1, max_length=120),
+    email: str | None = Query(None, min_length=1, max_length=200),
+    code: int | None = Query(None, ge=100, le=599),
 ):
     require_admin(request)
     query = {}
     if search:
         query["endpoint"] = {"$regex": re.escape(search), "$options": "i"}
+    if code is not None:
+        query["http_code"] = code
+    ids = _user_ids_by_email(email)
+    if ids is not None:
+        if not ids:
+            return {"page": page, "limit": limit, "total": 0, "pages": 0, "items": []}
+        query["user_id"] = {"$in": ids}
 
     total = db.count("log_requests", query)
     docs = db.find_page("log_requests", query, sort_by="created_at",

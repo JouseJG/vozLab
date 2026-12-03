@@ -443,9 +443,9 @@ export class ApiService {
   }
 
   // --- Panel de administracion ---
-  adminSolicitudes(page = 1, status = 'pending') {
+  adminSolicitudes(page = 1, status = 'pending', limit = 12) {
     return this.http.get<Pagina<Solicitud>>(`${this.base}/admin/requests`, {
-      params: { page: String(page), status },
+      params: { page: String(page), status, limit: String(limit) },
     });
   }
 
@@ -466,8 +466,8 @@ export class ApiService {
     );
   }
 
-  adminUsuarios(page = 1, search?: string) {
-    const params: Record<string, string> = { page: String(page), limit: '20' };
+  adminUsuarios(page = 1, search?: string, limit = 12) {
+    const params: Record<string, string> = { page: String(page), limit: String(limit) };
     if (search) params['search'] = search;
     return this.http.get<Pagina<UsuarioAdmin>>(`${this.base}/admin/users`, {
       params,
@@ -485,23 +485,55 @@ export class ApiService {
     );
   }
 
-  adminInferencias(page = 1) {
+  adminInferencias(
+    page = 1,
+    filtros: {
+      status?: string | null;
+      type?: string | null;
+      owner?: string | null;
+      dateFrom?: string | null;
+      dateTo?: string | null;
+      limit?: number;
+    } = {},
+  ) {
+    const params: Record<string, string> = { page: String(page) };
+    if (filtros.status) params['status'] = filtros.status;
+    if (filtros.type) params['type'] = filtros.type;
+    if (filtros.owner) params['owner'] = filtros.owner;
+    if (filtros.dateFrom) params['dateFrom'] = filtros.dateFrom;
+    if (filtros.dateTo) params['dateTo'] = filtros.dateTo;
+    if (filtros.limit) params['limit'] = String(filtros.limit);
     return this.http.get<Pagina<InferResponse & { owner_email?: string }>>(
       `${this.base}/admin/inference`,
-      { params: { page: String(page) } },
+      { params },
     );
   }
 
-  adminModelos(page = 1) {
+  adminModelos(
+    page = 1,
+    filtros: { status?: string | null; type?: string | null; limit?: number } = {},
+  ) {
+    const params: Record<string, string> = { page: String(page) };
+    if (filtros.status) params['status'] = filtros.status;
+    if (filtros.type) params['type'] = filtros.type;
+    if (filtros.limit) params['limit'] = String(filtros.limit);
     return this.http.get<Pagina<Modelo & { owner_email?: string }>>(
       `${this.base}/admin/models`,
-      { params: { page: String(page) } },
+      { params },
     );
   }
 
-  adminLogs(page = 1) {
+  adminLogs(
+    page = 1,
+    filtros: { search?: string | null; email?: string | null; code?: number | null; limit?: number } = {},
+  ) {
+    const params: Record<string, string> = { page: String(page) };
+    if (filtros.search) params['search'] = filtros.search;
+    if (filtros.email) params['email'] = filtros.email;
+    if (filtros.code != null && !Number.isNaN(filtros.code)) params['code'] = String(filtros.code);
+    if (filtros.limit) params['limit'] = String(filtros.limit);
     return this.http.get<Pagina<LogPeticion>>(`${this.base}/admin/logs`, {
-      params: { page: String(page) },
+      params,
     });
   }
 

@@ -73,6 +73,15 @@ export class MiCuenta {
     if (clave) void navigator.clipboard?.writeText(clave);
   }
 
+  protected fecha(valor: string | null): string {
+    if (!valor) return '—';
+    return new Date(valor).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
   protected get passLista(): boolean {
     return this.actual().length > 0 && this.nueva().length >= 8 && this.nueva() === this.repite();
   }

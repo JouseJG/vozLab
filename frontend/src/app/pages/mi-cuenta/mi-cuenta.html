@@ -25,21 +25,29 @@
         <p class="aviso">{{ a }}</p>
       }
 
-      <ul class="lista-claves">
-        @for (k of claves(); track k.key_id) {
-          <li>
-            <div class="clave-info">
-              <span class="nombre">{{ k.name }}</span>
-              <code class="prefijo">{{ k.key_prefix }}</code>
-            </div>
-            <button type="button" class="revocar" (click)="revocar(k.key_id)">
-              <i class="ph ph-trash" aria-hidden="true"></i> Revocar
-            </button>
-          </li>
-        } @empty {
-          <li class="vacia">Todavía no tienes claves de API.</li>
-        }
-      </ul>
+      <div class="tabla-scroll">
+        <table class="ktable">
+          <thead>
+            <tr><th>Clave</th><th>Prefijo</th><th>Creada</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (k of claves(); track k.key_id) {
+              <tr>
+                <td class="nombre">{{ k.name }}</td>
+                <td><code class="prefijo">{{ k.key_prefix }}</code></td>
+                <td class="fecha">{{ fecha(k.created_at) }}</td>
+                <td class="right">
+                  <button type="button" class="revocar" (click)="revocar(k.key_id)">
+                    <i class="ph ph-trash" aria-hidden="true"></i> Revocar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="vacia">Todavía no tienes claves de API.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
       <div class="crear-clave">
         <input

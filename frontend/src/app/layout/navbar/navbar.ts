@@ -5,23 +5,21 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
-import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 
-type Vista = 'crear' | 'audios' | 'modelos';
+type Vista = 'crear' | 'audios' | 'modelos' | 'panel' | null;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [],
   selector: 'app-navbar',
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  protected readonly creditos = 7140;
   protected readonly vista = signal<Vista>('crear');
   protected readonly abierto = signal(false);
 
@@ -37,10 +35,10 @@ export class Navbar {
       .subscribe(() => this.sincronizar(this.router.url));
   }
 
-  protected cambiar(vista: Vista): void {
+  protected cambiar(vista: Exclude<Vista, null>): void {
     this.vista.set(vista);
     this.abierto.set(false);
-    this.router.navigate(['/', vista]);
+    this.router.navigate(vista === 'panel' ? ['/admin'] : ['/', vista]);
   }
 
   protected toggle(): void {
@@ -61,11 +59,14 @@ export class Navbar {
   }
 
   private sincronizar(url: string): void {
+    if (url.startsWith('/admin')) {
+      this.vista.set('panel');
+      return;
+    }
     const coincidencia = (['crear', 'audios', 'modelos'] as const).find(
       (v) => url.startsWith(`/${v}`),
     );
-    if (coincidencia) {
-      this.vista.set(coincidencia);
-    }
+    // en rutas fuera de las pestañas (mi-cuenta…) no se resalta ninguna
+    this.vista.set(coincidencia ?? null);
   }
 }

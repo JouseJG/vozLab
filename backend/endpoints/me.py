@@ -43,7 +43,7 @@ def list_keys(request: Request):
     for kd in docs:
         value = kd.get("key") or ""
         items.append({
-            "key_id": kd.get("key_id") or kd.get("_id"),
+            "key_id": str(kd.get("key_id") or kd.get("_id")),
             "name": kd.get("name") or "API",
             "key_prefix": value[:12] + "..." if len(value) > 12 else value,
             "created_at": _iso(kd.get("created_at")),

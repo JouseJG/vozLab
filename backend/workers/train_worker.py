@@ -23,7 +23,7 @@ from pathlib import Path
 BACKEND = Path(__file__).parent.parent
 sys.path.insert(0, str(BACKEND))
 
-RVC_CORE = BACKEND / "RVC-core"
+RVC_CORE = BACKEND / "RVC-Core"
 sys.path.insert(0, str(RVC_CORE))
 
 from workers import runner

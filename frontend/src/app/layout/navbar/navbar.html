@@ -34,7 +34,13 @@
         Modelos
       </button>
       @if (auth.esAdmin()) {
-        <button class="tab" role="tab" type="button" (click)="ir('/admin')">
+        <button
+          class="tab"
+          role="tab"
+          type="button"
+          [attr.aria-selected]="vista() === 'panel'"
+          (click)="cambiar('panel')"
+        >
           Panel
         </button>
       }
@@ -43,8 +49,6 @@
 
   <div class="cuenta">
     @if (auth.autenticado()) {
-      <span class="creditos">{{ creditos | number }} <small>créditos</small></span>
-
       <div class="menu-cuenta">
         <button
           class="mi-cuenta conectado"
@@ -63,7 +67,7 @@
             <p class="conectado-texto">{{ auth.user()?.email }}</p>
             <div class="menu-lista">
               <button type="button" (click)="ir('/mi-cuenta')">
-                <i class="ph ph-key" aria-hidden="true"></i> Mis claves API
+                <i class="ph ph-user" aria-hidden="true"></i> Mi cuenta
               </button>
               @if (auth.esAdmin()) {
                 <button type="button" (click)="ir('/admin')">

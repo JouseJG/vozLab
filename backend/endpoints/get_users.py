@@ -114,7 +114,7 @@ def list_user_keys(request: Request, users_id: str):
     for kd in keys_docs:
         key_val = kd.get("key") or ""
         items.append({
-            "key_id": kd.get("key_id") or kd.get("_id"),
+            "key_id": str(kd.get("key_id") or kd.get("_id")),
             "name": kd.get("name") or "API",
             "key_prefix": key_val[:8] + "..." if len(key_val) > 8 else key_val,
             "created_at": _iso(kd.get("created_at")),
