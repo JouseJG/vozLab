@@ -45,11 +45,52 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       SESSION_TTL_SECONDS: "28800"
       COOKIE_SECURE: "false"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      SMTP_INSECURE: ${SMTP_INSECURE:-false}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4200}
     depends_on:
       - mongo
       - minio
     volumes:
       - kokoro_cache:/root/.cache/huggingface
+    networks: [vozlab]
+
+  # Servidor de correo propio (docker-mailserver). Requiere dominio + DNS (ver mail/README.md).
+  # Solo arranca con --profile mail (deploy.sh lo activa si SMTP_HOST esta definido).
+  mail:
+    image: docker-mailserver/docker-mailserver:stable
+    profiles: [mail]
+    container_name: vozlab-mail
+    restart: unless-stopped
+    stop_signal: HUP
+    hostname: ${MAIL_HOSTNAME:-mail.example.com}
+    ports:
+      - "25:25"     # SMTP entrada (para recibir, opcional)
+      - "587:587"   # STARTTLS (lo usa el backend para enviar)
+      - "993:993"   # IMAPS (leer el correo, opcional)
+    environment:
+      OVERRIDE_HOSTNAME: ${MAIL_HOSTNAME:-mail.example.com}
+      DMS_TIMEZONE: Europe/Madrid
+      SSL_TYPE: self-signed
+      ENABLE_FAIL2BAN: "1"
+      ENABLE_RSPAMD: "1"
+      ENABLE_CLAMAV: "0"
+      ENABLE_POSTGREY: "0"
+      ONE_DIR: "1"
+      PERMIT_DOCKER: networks
+      SMTP_BLOCK: "0"
+    volumes:
+      - ./mail/config:/tmp/docker-mailserver:rw
+      - mail_data:/var/mail
+      - mail_state:/var/mail-state
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
     networks: [vozlab]
 
   worker-tts:
@@ -84,8 +125,8 @@ services:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
       MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_SECURE: "false"
       WORKER_STALE_SECONDS: "1800"
@@ -108,8 +149,8 @@ services:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
       MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_SECURE: "false"
       WORKER_STALE_SECONDS: "21600"
@@ -128,6 +169,8 @@ volumes:
   mongo_data:
   minio_data:
   kokoro_cache:
+  mail_data:
+  mail_state:
 
 networks:
   vozlab:

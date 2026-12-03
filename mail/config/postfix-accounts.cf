@@ -1,0 +1,2 @@
+# Cuentas de correo. Anade lineas con: docker compose exec mail setup.sh email add <user@dominio> <password>
+# (no edites a mano el hash; usa setup.sh)

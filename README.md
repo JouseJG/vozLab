@@ -2,6 +2,22 @@
 
 Backend de TTS / Voice Conversion con cola FIFO en MongoDB y workers aislados.
 
+## Desplegar (un comando)
+
+```bash
+./deploy.sh              # mongo + minio + backend + workers
+./deploy.sh --with-mail  # anade el servidor de correo (ver mail/README.md)
+./deploy.sh --reset      # down -v (VACIA las bases de datos)
+```
+
+El script crea el `.env` la primera vez con secretos aleatorios (`MONGO_INITDB_ROOT_PASSWORD`,
+`JWT_SECRET`, `ADMIN_PASSWORD`), construye las imagenes y sube todo. En el primer
+arranque imprime la api key del admin bootstrap por log (y la vuelve a reproducir aqui).
+
+Si quieres el correo pero aun no tienes dominio/SMTP, el servicio `mail` esta
+detrás de la profile `mail` y no levanta hasta que pongas `SMTP_HOST` en el `.env`
+(o pases `--with-mail`). Mas detalles en `mail/README.md`.
+
 ## Arquitectura
 
 - **API** (`backend/main.py`): FastAPI. Encola jobs en la colección `infers` (`status=pending`) y expone su estado.
