@@ -1,7 +1,11 @@
 <div class="layout">
-  <app-navbar />
+  @if (!standalone()) {
+    <app-navbar />
+  }
   <main class="contenido">
     <router-outlet />
   </main>
-  <app-footer />
+  @if (!standalone()) {
+    <app-footer />
+  }
 </div>

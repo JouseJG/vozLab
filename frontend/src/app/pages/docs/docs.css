@@ -1,0 +1,283 @@
+/*
+ * docs.css — Estilos de la pagina de documentacion.
+ * Encapsulacion = None (el contenido entra por [innerHTML]), asi que TODOS los
+ * selectores van prefijados por '.docs-page' para no afectar al resto de la app.
+ */
+
+.docs-page .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 2rem;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--borde);
+}
+
+.docs-page .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--texto);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.docs-page .logo span {
+  color: var(--rosa-acento);
+}
+
+.docs-page .volver {
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+  text-decoration: none;
+}
+
+.docs-page .volver:hover {
+  color: var(--texto);
+}
+
+.docs-page .docs {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 2.5rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+}
+
+/* indice */
+.docs-page .indice {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+}
+
+.docs-page .indice-titulo {
+  margin: 0 0 0.5rem;
+  color: var(--texto-secundario);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.docs-page .indice nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.docs-page .indice a {
+  padding: 0.35rem 0.6rem;
+  border-left: 2px solid var(--borde);
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.docs-page .indice a:hover {
+  color: var(--texto);
+  border-left-color: var(--rosa-acento);
+}
+
+/* hero + cuerpo */
+.docs-page .hero {
+  margin-bottom: 2rem;
+}
+
+.docs-page .hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+}
+
+.docs-page .hero p {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 1.05rem;
+}
+
+.docs-page section {
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 84px;
+}
+
+.docs-page section > h2 {
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--texto);
+}
+
+/* contenido inyectado (viene de docs.data.ts) */
+.docs-page .contenido-seccion {
+  color: var(--texto);
+}
+
+.docs-page .contenido-seccion p {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.docs-page .contenido-seccion h3 {
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.docs-page .contenido-seccion ul,
+.docs-page .contenido-seccion ol {
+  margin: 0 0 0.9rem;
+  padding-left: 1.25rem;
+}
+
+.docs-page .contenido-seccion li {
+  margin-bottom: 0.35rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.docs-page .contenido-seccion a {
+  color: var(--rosa-acento);
+}
+
+/* bloque de endpoint */
+.docs-page article {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+
+.docs-page article h3 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+}
+
+.metodo {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.metodo.post {
+  background: color-mix(in srgb, var(--rosa-acento) 22%, transparent);
+  color: var(--rosa-claro);
+}
+
+.metodo.get {
+  background: color-mix(in srgb, var(--exito) 18%, transparent);
+  color: var(--exito);
+}
+
+/* bloques de codigo */
+.docs-page pre {
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.85rem 1rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.docs-page code {
+  background: var(--fondo);
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  color: var(--rosa-claro);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+}
+
+.docs-page pre code {
+  padding: 0;
+  background: none;
+  color: var(--texto);
+}
+
+/* tablas */
+.docs-page .params {
+  width: 100%;
+  margin: 0.25rem 0 0.9rem;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.docs-page .params th,
+.docs-page .params td {
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+.docs-page .params th {
+  color: var(--texto-secundario);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.docs-page .params td:first-child {
+  white-space: nowrap;
+}
+
+.docs-page .params code {
+  white-space: normal;
+}
+
+/* avisos */
+.docs-page .nota {
+  padding: 0.7rem 0.9rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 860px) {
+  .docs-page .docs {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .docs-page .indice {
+    position: static;
+  }
+
+  .docs-page .indice nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .docs-page .indice a {
+    border-left: none;
+    border-bottom: 2px solid var(--borde);
+  }
+}

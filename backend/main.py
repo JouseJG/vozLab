@@ -30,10 +30,11 @@ from endpoints.get_users import router as get_users
 from endpoints.admin_requests import router as admin_requests
 from endpoints.admin_overview import router as admin_overview
 
-# Rutas publicas (sin api key ni sesion). Login, solicitud de cuenta, docs.
+# Rutas publicas (sin api key ni sesion): login y solicitud de cuenta.
+# La documentacion de FastAPI (/docs, /redoc, /openapi.json) esta desactivada
+# abajo (ver FastAPI(...)) para no exponer los endpoints de admin.
 PUBLIC_PATHS = (
-    "/auth/login", "/auth/logout", "/auth/request",
-    "/docs", "/redoc", "/openapi.json", "/favicon.ico",
+    "/auth/login", "/auth/logout", "/auth/request", "/favicon.ico",
 )
 
 @asynccontextmanager
@@ -43,7 +44,7 @@ async def lifespan(app: FastAPI):
 
 db = DBManager()
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 

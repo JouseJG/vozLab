@@ -6,7 +6,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService, authInterceptor } from './core/auth.service';
 import { routes } from './app.routes';
@@ -16,7 +16,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
+    ),
     provideAppInitializer(async () => {
       const auth = inject(AuthService);
       const router = inject(Router);
