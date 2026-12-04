@@ -31,16 +31,22 @@ from endpoints.utils.minioManager import MinioManager
 
 minio = MinioManager()
 
-PRETRAINED = {
-    ("v2", "40000", True): ("rvc/pretraineds/pretrained_v2/f0G40k.pth",
-                            "rvc/pretraineds/pretrained_v2/f0D40k.pth"),
-    ("v2", "40000", False): ("rvc/pretraineds/pretrained_v2/G40k.pth",
-                             "rvc/pretraineds/pretrained_v2/D40k.pth"),
-    ("v1", "40000", True): ("rvc/pretraineds/pretrained_v2/f0G40k.pth",
-                            "rvc/pretraineds/pretrained_v2/f0D40k.pth"),
-    ("v1", "40000", False): ("rvc/pretraineds/pretrained_v2/G40k.pth",
-                             "rvc/pretraineds/pretrained_v2/D40k.pth"),
-}
+def _ruta_pretrained(version: str, sr: str, pitch: bool) -> tuple[str, str]:
+    """Rutas a los pesos preentrenados de RVC segun version/tasa/pitch.
+
+    El repo de assets (jouseJG/RVC-Core) trae f0?G/D32k|40k|48k.pth para v2,
+    asi que el usuario puede elegir cualquiera de las tres tasas y se usara su
+    pretrain. Si un fichero no existe, devuelve ('', '') para que train.py
+    arranque desde cero (sin romper el job).
+    """
+    prefijo = "f0" if pitch else ""
+    k = str(int(sr) // 1000)  # "32000" -> "32"
+    base = f"rvc/pretraineds/pretrained_{version}"
+    g = f"{base}/{prefijo}G{k}k.pth"
+    d = f"{base}/{prefijo}D{k}k.pth"
+    if (RVC_CORE / g).exists() and (RVC_CORE / d).exists():
+        return (g, d)
+    return ("", "")
 
 
 def _run_train(model_name: str, opts: dict, version: str, sr: str,
@@ -52,7 +58,7 @@ def _run_train(model_name: str, opts: dict, version: str, sr: str,
     model_name: nombre del experimento; train.py resuelve logs/{model_name}
     a partir del CWD (RVC-core), igual que hace utils_training.
     """
-    pretrain = PRETRAINED.get((version, sr, pitch), ("", ""))
+    pretrain = _ruta_pretrained(version, sr, pitch)
     cmd = [
         sys.executable, os.path.join("rvc", "train", "train.py"),
         "-se", str(save_every),
