@@ -38,7 +38,8 @@ asegurar_secreto() {
   local clave="$1"
   local actual
   actual=$(grep -E "^${clave}=" "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
-  if [[ -z "$actual" || "$actual" == "cambia_esto" ]]; then
+  # vacio o cualquier placeholder 'cambia_esto' / 'cambia_esto_tambien'
+  if [[ -z "$actual" || "$actual" == cambia_esto* ]]; then
     local nuevo
     nuevo=$(openssl rand -hex 24)
     if grep -qE "^${clave}=" "$ENV_FILE"; then
@@ -51,6 +52,7 @@ asegurar_secreto() {
 }
 
 asegurar_secreto MONGO_INITDB_ROOT_PASSWORD
+asegurar_secreto MINIO_ROOT_PASSWORD
 asegurar_secreto JWT_SECRET
 asegurar_secreto ADMIN_PASSWORD
 

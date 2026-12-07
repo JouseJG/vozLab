@@ -10,6 +10,23 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [vozlab]
+
+  frontend:
+    build: ./frontend
+    container_name: vozlab-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_started
     networks: [vozlab]
 
   minio:
@@ -63,7 +80,7 @@ services:
   # Servidor de correo propio (docker-mailserver). Requiere dominio + DNS (ver mail/README.md).
   # Solo arranca con --profile mail (deploy.sh lo activa si SMTP_HOST esta definido).
   mail:
-    image: docker-mailserver/docker-mailserver:stable
+    image: mailserver/docker-mailserver:latest
     profiles: [mail]
     container_name: vozlab-mail
     restart: unless-stopped
