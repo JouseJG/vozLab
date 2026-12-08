@@ -45,7 +45,9 @@ services:
     networks: [vozlab]
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: vozlab-backend
     restart: unless-stopped
     ports:
@@ -112,7 +114,10 @@ services:
     networks: [vozlab]
 
   worker-tts:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.tts
+    
     restart: unless-stopped
     command: python3 -m workers.tts_worker
     environment:
@@ -137,7 +142,9 @@ services:
       replicas: 2
 
   worker-vc:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.vc
     restart: unless-stopped
     command: python3 -m workers.vc_worker
     environment:
