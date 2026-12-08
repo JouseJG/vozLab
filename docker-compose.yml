@@ -138,8 +138,6 @@ services:
     volumes:
       - kokoro_cache:/root/.cache/huggingface
     networks: [vozlab]
-    deploy:
-      replicas: 2
 
   worker-vc:
     build:
