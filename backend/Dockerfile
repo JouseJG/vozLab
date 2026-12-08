@@ -10,7 +10,8 @@ COPY ./requirements.txt /app/requirements.txt
 # (webrtcvad via resemblyzer). Se purga al final para no hinchar la imagen.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     espeak-ng libsndfile1 ffmpeg build-essential \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r requirements.txt
 
 # PIP_INDEX_URL a PyTorch CPU (no PyPI) + PIP_EXTRA_INDEX_URL a PyPI: el
 # resolver de pip ve los builds "+cpu" primero, asi que torch nunca se
