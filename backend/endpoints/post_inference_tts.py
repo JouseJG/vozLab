@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter
 from .utils.limiter import limiter
 
-from tts_core.infer import synthesize  # noqa: E402
+# from tts_core.infer import synthesize  # noqa: E402
 from .utils.dbManager import DBManager  # noqa: E402
 from .utils.minioManager import MinioManager  # noqa: E402
 

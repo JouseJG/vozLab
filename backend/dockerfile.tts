@@ -1,0 +1,20 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+    && curl -LsSf https://hf.co/cli/install.sh | bash \
+    && apt-get install -y --no-install-recommends espeak-ng libsndfile1 ffmpeg git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY endpoints/post_inference_tts.py endpoints/post_inference_tts.py
+COPY endpoints/utils/ endpoints/utils/
+COPY tts_core/ tts_core/
+COPY workers/ workers/
+COPY requirements-tts.txt requirements.txt
+
+RUN pip install --no-cache-dir -r requirements.txt \
+    && hf download hexgrad/Kokoro-82M \
+    && rm -rf /root/.cache/pip
+
+CMD ["python", "-m", "workers.tts_worker"]

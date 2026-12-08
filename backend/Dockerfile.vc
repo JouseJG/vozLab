@@ -1,0 +1,19 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+&& curl -LsSf https://hf.co/cli/install.sh | bash \
+    && apt-get install -y --no-install-recommends espeak-ng libsndfile1 ffmpeg git build-essential \
+    && rm -rf /var/lib/apt/lists/* \
+    && hf download jouseJG/RVC-Core --repo-type model --local-dir ./RVC-Core
+
+COPY workers/ workers/
+COPY endpoints/utils/ endpoints/utils/
+COPY requirements.txt requirements.txt
+COPY RVC-Core/ RVC-Core/
+
+RUN pip install --no-cache-dir -r RVC-Core/assets/requirements.txt \
+    && pip install --no-cache-dir -r requirements.txt
+
+CMD ["python", "-m", "workers.vc_worker"]
