@@ -22,8 +22,8 @@ services:
     build: ./frontend
     container_name: vozlab-frontend
     restart: unless-stopped
-    expose:
-      - "80"
+    ports:
+      - "4200:4200"
     depends_on:
       backend:
         condition: service_started
@@ -46,7 +46,6 @@ services:
 
   backend:
     build: ./backend
-    image: vozlab-backend:latest
     container_name: vozlab-backend
     restart: unless-stopped
     ports:
@@ -113,7 +112,7 @@ services:
     networks: [vozlab]
 
   worker-tts:
-    image: vozlab-backend:latest
+    build: ./backend
     restart: unless-stopped
     command: python3 -m workers.tts_worker
     environment:
@@ -138,7 +137,7 @@ services:
       replicas: 2
 
   worker-vc:
-    image: vozlab-backend:latest
+    build: ./backend
     restart: unless-stopped
     command: python3 -m workers.vc_worker
     environment:
@@ -163,7 +162,7 @@ services:
     networks: [vozlab]
 
   worker-train-vc:
-    image: vozlab-backend:latest
+    build: ./backend
     restart: unless-stopped
     command: python3 -m workers.train_worker
     environment:
