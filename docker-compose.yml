@@ -22,8 +22,8 @@ services:
     build: ./frontend
     container_name: vozlab-frontend
     restart: unless-stopped
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     depends_on:
       backend:
         condition: service_started
