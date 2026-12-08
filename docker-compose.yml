@@ -169,7 +169,9 @@ services:
     networks: [vozlab]
 
   worker-train-vc:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.vc
     restart: unless-stopped
     command: python3 -m workers.train_worker
     environment:
