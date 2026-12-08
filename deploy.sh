@@ -55,6 +55,7 @@ asegurar_secreto MONGO_INITDB_ROOT_PASSWORD
 asegurar_secreto MINIO_ROOT_PASSWORD
 asegurar_secreto JWT_SECRET
 asegurar_secreto ADMIN_PASSWORD
+asegurar_secreto SMTP_PASS
 
 # activamos el profile 'mail' si SMTP_HOST tiene valor o se pidio explicitamente
 SMTP_HOST_VAL=$(grep -E '^SMTP_HOST=' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
