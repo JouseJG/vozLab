@@ -3,10 +3,14 @@ FROM python:3.10-slim
 WORKDIR /app
 
 RUN apt-get update \
-&& curl -LsSf https://hf.co/cli/install.sh | bash \
-    && apt-get install -y --no-install-recommends espeak-ng libsndfile1 ffmpeg git build-essential \
-    && rm -rf /var/lib/apt/lists/* \
-    && hf download jouseJG/RVC-Core --repo-type model --local-dir ./RVC-Core
+    && apt-get install -y --no-install-recommends \
+       ca-certificates curl git build-essential \
+       espeak-ng libsndfile1 ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir huggingface-hub \
+    && python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='jouseJG/RVC-Core', repo_type='model', local_dir='/app/RVC-Core')"
 
 COPY workers/ workers/
 COPY endpoints/utils/ endpoints/utils/
