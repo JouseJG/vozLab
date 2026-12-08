@@ -11,7 +11,6 @@ RUN apt-get update \
 COPY workers/ workers/
 COPY endpoints/utils/ endpoints/utils/
 COPY requirements.txt requirements.txt
-COPY RVC-Core/ RVC-Core/
 
 RUN pip install --no-cache-dir -r RVC-Core/assets/requirements.txt \
     && pip install --no-cache-dir -r requirements.txt
