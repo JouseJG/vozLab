@@ -71,6 +71,7 @@ services:
       SMTP_TLS: ${SMTP_TLS:-true}
       SMTP_INSECURE: ${SMTP_INSECURE:-false}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4200}
+      HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
       - mongo
       - minio
@@ -126,6 +127,7 @@ services:
       WORKER_STALE_SECONDS: "600"
       WORKER_MAX_RETRIES: "2"
       WORKER_POLL_MS: "100"
+      HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
       - mongo
       - minio
@@ -150,6 +152,7 @@ services:
       WORKER_STALE_SECONDS: "1800"
       WORKER_MAX_RETRIES: "2"
       WORKER_POLL_MS: "100"
+      HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
       mongo:
         condition: service_healthy
@@ -174,6 +177,7 @@ services:
       WORKER_STALE_SECONDS: "21600"
       WORKER_MAX_RETRIES: "0"
       WORKER_POLL_MS: "1000"
+      HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
       mongo:
         condition: service_healthy
