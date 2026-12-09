@@ -55,7 +55,7 @@ Para Voice Conversion (worker VC, requiere deps RVC + ffmpeg):
 .venv/bin/python -m workers.vc_worker
 ```
 
-> El worker VC necesita las dependencias de `RVC-core/assets/requirements.txt`
+> El worker VC necesita las dependencias de `RVC-Core/assets/requirements.txt`
 > (faiss-cpu, noisereduce, audio_upscaler, torchcrepe, ffmpeg-python...) y el
 > binario `ffmpeg` del sistema.
 

@@ -7,7 +7,7 @@ ejecuta el pipeline RVC (preprocess -> extract -> train -> index) y sube
 los artefactos (.pth + .index) registrando el modelo en 'models'.
 
 Igual que el worker VC:
-  - chdir a RVC-core (rutas relativas + estado global)
+  - chdir a RVC-Core (rutas relativas + estado global)
   - mono-hilo y secuencial: un entrenamiento por vez
 """
 
@@ -52,11 +52,11 @@ def _ruta_pretrained(version: str, sr: str, pitch: bool) -> tuple[str, str]:
 def _run_train(model_name: str, opts: dict, version: str, sr: str,
                epochs: int, save_every: int, batch_size: int,
                pitch: bool) -> None:
-    """Lanza rvc/train/train.py directamente (RVC-core no se parchea: su
+    """Lanza rvc/train/train.py directamente (RVC-Core no se parchea: su
     run_train pasa -pg/-pd vacios y no permitia usar pesos pretrain).
 
     model_name: nombre del experimento; train.py resuelve logs/{model_name}
-    a partir del CWD (RVC-core), igual que hace utils_training.
+    a partir del CWD (RVC-Core), igual que hace utils_training.
     """
     pretrain = _ruta_pretrained(version, sr, pitch)
     cmd = [

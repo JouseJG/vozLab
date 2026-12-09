@@ -7,7 +7,7 @@ de entrada de MinIO, ejecuta RVC (vc_inference) y sube el wav convertido.
 
 RVC usa rutas RELATIVAS al CWD (rvc/configs/*.json, hubert_base.pt, rmvpe.pt)
 y estado GLOBAL por proceso, por eso:
-  - hacemos chdir a RVC-core antes de importar/inferir
+  - hacemos chdir a RVC-Core antes de importar/inferir
   - el worker es mono-hilo y secuencial (una conversion por vez)
 """
 
@@ -21,7 +21,7 @@ from pathlib import Path
 BACKEND = Path(__file__).parent.parent
 sys.path.insert(0, str(BACKEND))
 
-RVC_CORE = BACKEND / "RVC-core"
+RVC_CORE = BACKEND / "RVC-Core"
 sys.path.insert(0, str(RVC_CORE))
 
 from workers import runner
