@@ -164,28 +164,64 @@ export class Audios {
     lanzar(audio.file_url);
   }
 
-  private iniciar(audio: InferResponse, url: string): void {
+  private audioBlobUrl: string | null = null;
+
+  private async iniciar(audio: InferResponse, url: string): Promise<void> {
     const anterior = this.idActual;
     if (anterior) {
       this.progreso.update((prev) => ({ ...prev, [anterior]: 0 }));
     }
     this.pararBucle();
     this.audioActual?.pause();
-    const elemento = new Audio(url);
-    elemento.addEventListener('ended', () => {
-      this.pararBucle();
-      this.progreso.update((prev) => ({ ...prev, [audio.infers_id]: 0 }));
-      if (this.audioActual === elemento) {
-        this.audioActual = null;
-        this.idActual = null;
-        this.idReproduciendo.set(null);
+
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Audio HTTP ${response.status}`);
       }
-    });
-    elemento.play();
-    this.audioActual = elemento;
-    this.idActual = audio.infers_id;
-    this.idReproduciendo.set(audio.infers_id);
-    this.raf = requestAnimationFrame(() => this.latir(audio, elemento));
+
+      const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+      const blob = await response.blob();
+      if (blob.size === 0) {
+        throw new Error('El archivo de audio está vacío');
+      }
+      if (contentType && !contentType.includes('audio/') && !contentType.includes('application/octet-stream')) {
+        throw new Error(`Respuesta no válida: ${contentType}`);
+      }
+
+      if (this.audioBlobUrl) {
+        URL.revokeObjectURL(this.audioBlobUrl);
+      }
+      const blobUrl = URL.createObjectURL(blob);
+      this.audioBlobUrl = blobUrl;
+
+      const elemento = new Audio(blobUrl);
+      elemento.addEventListener('ended', () => {
+        this.pararBucle();
+        this.progreso.update((prev) => ({ ...prev, [audio.infers_id]: 0 }));
+        if (this.audioActual === elemento) {
+          this.audioActual = null;
+          this.idActual = null;
+          this.idReproduciendo.set(null);
+        }
+        if (this.audioBlobUrl === blobUrl) {
+          URL.revokeObjectURL(blobUrl);
+          this.audioBlobUrl = null;
+        }
+      });
+      elemento.addEventListener('error', () => {
+        this.idReproduciendo.set(null);
+      });
+
+      await elemento.play();
+      this.audioActual = elemento;
+      this.idActual = audio.infers_id;
+      this.idReproduciendo.set(audio.infers_id);
+      this.raf = requestAnimationFrame(() => this.latir(audio, elemento));
+    } catch (error) {
+      console.error('No se pudo reproducir el audio:', error);
+      this.idReproduciendo.set(null);
+    }
   }
 
   private reanudar(audio: InferResponse): void {
