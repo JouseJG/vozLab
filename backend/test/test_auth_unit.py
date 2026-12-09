@@ -81,5 +81,6 @@ def test_routes_registered(monkeypatch):
 
     paths = set(main.app.openapi()["paths"].keys())
     for expected in ("/auth/login", "/auth/me", "/auth/request", "/auth/password",
-                     "/me/keys", "/admin/requests", "/admin/inference", "/admin/logs"):
+                     "/me/keys", "/admin/requests", "/admin/inference", "/admin/logs",
+                     "/admin/models"):
         assert expected in paths, f"falta la ruta {expected}"

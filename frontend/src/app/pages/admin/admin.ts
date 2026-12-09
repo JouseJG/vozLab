@@ -84,6 +84,15 @@ export class Admin {
   protected readonly logTotal = signal(0);
   protected readonly logPaginas = signal(1);
 
+  // crear modelo VC a mano (admin)
+  protected readonly mostrandoVC = signal(false);
+  protected readonly nombreVC = signal('');
+  protected readonly langVC = signal('e');
+  protected readonly publicoVC = signal(true);
+  protected readonly fichPesos = signal<File | null>(null);
+  protected readonly fichIndex = signal<File | null>(null);
+  protected readonly creandoVC = signal(false);
+
   // templates (siempre presentes en el DOM)
   private readonly infPrincipal = viewChild.required<TemplateRef<{ $implicit: FilaInfer }>>('infPrincipal');
   private readonly infTipoC = viewChild.required<TemplateRef<{ $implicit: FilaInfer }>>('infTipoC');
@@ -282,6 +291,56 @@ export class Admin {
   protected onBuscar(v: string): void {
     this.buscarUsuario.set(v);
     this.cargar();
+  }
+
+  // ---- crear modelo VC a mano ----
+  protected toggleVC(): void {
+    this.mostrandoVC.update((v) => !v);
+    if (!this.mostrandoVC()) {
+      this.fichPesos.set(null);
+      this.fichIndex.set(null);
+    }
+  }
+
+  protected setPesos(ev: Event): void {
+    this.fichPesos.set((ev.target as HTMLInputElement).files?.[0] ?? null);
+  }
+
+  protected setIndex(ev: Event): void {
+    this.fichIndex.set((ev.target as HTMLInputElement).files?.[0] ?? null);
+  }
+
+  protected get vcLista(): boolean {
+    return this.nombreVC().trim().length > 0 && !!this.fichPesos();
+  }
+
+  protected crearVC(): void {
+    if (!this.vcLista || this.creandoVC()) return;
+    this.creandoVC.set(true);
+    this.aviso.set(null);
+    this.api
+      .adminCrearModeloVC({
+        nombre: this.nombreVC().trim(),
+        lang: this.langVC().trim() || 'e',
+        esPublico: this.publicoVC(),
+        pesos: this.fichPesos()!,
+        indice: this.fichIndex(),
+      })
+      .subscribe({
+        next: () => {
+          this.creandoVC.set(false);
+          this.mostrandoVC.set(false);
+          this.nombreVC.set('');
+          this.langVC.set('e');
+          this.fichPesos.set(null);
+          this.fichIndex.set(null);
+          this.cargar();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.aviso.set(err.error?.detail ?? 'No se pudo crear el modelo.');
+          this.creandoVC.set(false);
+        },
+      });
   }
 
   // ---- utilidades ----

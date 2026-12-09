@@ -29,6 +29,7 @@ from endpoints.post_user import router as post_user
 from endpoints.get_users import router as get_users
 from endpoints.admin_requests import router as admin_requests
 from endpoints.admin_overview import router as admin_overview
+from endpoints.admin_models import router as admin_models
 
 # Rutas publicas (sin api key ni sesion): login y solicitud de cuenta.
 # La documentacion de FastAPI (/docs, /redoc, /openapi.json) esta desactivada
@@ -107,6 +108,7 @@ app.include_router(post_user)
 app.include_router(get_users)
 app.include_router(admin_requests)
 app.include_router(admin_overview)
+app.include_router(admin_models)
 
 if __name__ == "__main__":
     import uvicorn

@@ -377,6 +377,79 @@
   font-size: 0.82rem;
 }
 
+/* alta manual de modelo VC */
+.barra-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.form-vc {
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+}
+
+.form-vc-nota {
+  margin: 0 0 0.9rem;
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+.fila-campos {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.fila-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.fila-campos label.check {
+  align-items: center;
+  flex-direction: row;
+  color: var(--texto);
+  font-size: 0.85rem;
+}
+
+.fila-campos input[type='text'],
+.fila-campos input[type='file'] {
+  padding: 0.5rem 0.7rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.fila-campos input[type='text'] {
+  min-width: 180px;
+}
+
+.fila-campos input[type='file'] {
+  min-width: 220px;
+}
+
+.fila-campos input:focus {
+  outline: none;
+  border-color: var(--rosa-acento);
+}
+
+.acciones-form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
 /* modal de confirmación */
 .modal-fondo {
   position: fixed;

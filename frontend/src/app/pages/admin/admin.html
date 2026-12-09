@@ -191,6 +191,50 @@
 
   <!-- MODELOS -->
   @if (tab() === 'modelos') {
+    <div class="barra-acciones">
+      <button type="button" class="primario" (click)="toggleVC()">
+        <i class="ph ph-plus" aria-hidden="true"></i> Crear modelo VC
+      </button>
+    </div>
+
+    @if (mostrandoVC()) {
+      <div class="form-vc">
+        <p class="form-vc-nota">
+          Registra un modelo VC existente subiendo sus ficheros (no entrena).
+        </p>
+        <div class="fila-campos">
+          <label>
+            <span>Nombre</span>
+            <input type="text" [ngModel]="nombreVC()" (ngModelChange)="nombreVC.set($event)" placeholder="Mi voz" />
+          </label>
+          <label>
+            <span>Idioma</span>
+            <input type="text" maxlength="8" [ngModel]="langVC()" (ngModelChange)="langVC.set($event)" placeholder="e" />
+          </label>
+          <label class="check">
+            <input type="checkbox" [ngModel]="publicoVC()" (ngModelChange)="publicoVC.set($event)" />
+            público
+          </label>
+        </div>
+        <div class="fila-campos">
+          <label>
+            <span>Pesos (.pth) *</span>
+            <input type="file" accept=".pth" (change)="setPesos($event)" />
+          </label>
+          <label>
+            <span>Índice (.index) opcional</span>
+            <input type="file" accept=".index" (change)="setIndex($event)" />
+          </label>
+        </div>
+        <div class="acciones-form">
+          <button type="button" class="secundario" (click)="toggleVC()">Cancelar</button>
+          <button type="button" class="primario" [disabled]="!vcLista || creandoVC()" (click)="crearVC()">
+            {{ creandoVC() ? 'Subiendo…' : 'Crear modelo' }}
+          </button>
+        </div>
+      </div>
+    }
+
     <div class="filtros">
       <div class="selector">
         <select [ngModel]="modTipo()" (ngModelChange)="setFiltro('modelos', 'tipo', $event)">

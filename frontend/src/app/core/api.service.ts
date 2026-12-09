@@ -479,6 +479,22 @@ export class ApiService {
     return this.http.patch<UsuarioAdmin>(`${this.base}/admin/users/${id}`, cambios);
   }
 
+  adminCrearModeloVC(datos: {
+    nombre: string;
+    lang: string;
+    esPublico: boolean;
+    pesos: File;
+    indice?: File | null;
+  }) {
+    const fd = new FormData();
+    fd.append('name', datos.nombre);
+    fd.append('lang', datos.lang);
+    fd.append('is_public', String(datos.esPublico));
+    fd.append('model', datos.pesos, datos.pesos.name);
+    if (datos.indice) fd.append('index', datos.indice, datos.indice.name);
+    return this.http.post<Modelo>(`${this.base}/admin/models`, fd);
+  }
+
   adminCrearClave(id: string, name: string) {
     return this.http.post<{ key_id: string; api_key: string }>(
       `${this.base}/admin/users/${id}/keys`,
