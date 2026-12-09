@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 from minio import Minio
 
-MINIO_ENDPOINT = os.getenv("MINIO_ENDPOINT", "localhost:9000")
+MINIO_ENDPOINT = os.getenv("MINIO_INTERNAL_ENDPOINT") or os.getenv("MINIO_ENDPOINT", "localhost:9000")
 MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
 MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY", "minioadmin")
 MINIO_SECURE = os.getenv("MINIO_SECURE", "false").lower() == "true"
@@ -18,7 +18,7 @@ MINIO_BUCKET = os.getenv("MINIO_BUCKET", "vozlab")
 
 # Endpoint público usado por los clientes para descargar archivos presigned.
 # Puede contener un nombre de host o una URL completa (https://storage.example.com).
-MINIO_PUBLIC_ENDPOINT = os.getenv("MINIO_PUBLIC_ENDPOINT", "")
+MINIO_PUBLIC_ENDPOINT = os.getenv("MINIO_PUBLIC_ENDPOINT") or os.getenv("MINIO_SERVER_URL", "")
 MINIO_PUBLIC_SECURE = os.getenv("MINIO_PUBLIC_SECURE", "true").lower() == "true"
 
 EXPIRY_HOURS = 5

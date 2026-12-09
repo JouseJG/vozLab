@@ -58,19 +58,27 @@ asegurar_secreto ADMIN_PASSWORD
 asegurar_secreto SMTP_PASS
 
 # Enlaces publicos de MinIO. Se derivan del dominio si no existen en el .env.
-DOMINIO_VAL=$(grep -E '^DOMINIO=' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
+DOMINIO_VAL=$(grep -E '^DOMINIO=' "$ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '\r' || true)
 DOMINIO_VAL=${DOMINIO_VAL:-localhost}
-asegurar_texto() {
+asegurar_url_publica() {
   local clave="$1"
   local valor="$2"
-  if ! grep -qE "^${clave}=.*" "$ENV_FILE"; then
+  if grep -qE "^${clave}=.*" "$ENV_FILE"; then
+    local actual
+    actual=$(grep -E "^${clave}=.*" "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
+    if [[ -z "$actual" || "$actual" == *"tudominio.com"* || "$actual" == *"localhost"* ]]; then
+      sed -i.bak -E "s|^${clave}=.*|${clave}=${valor}|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
+    fi
+  else
     printf '\n%s=%s\n' "$clave" "$valor" >> "$ENV_FILE"
   fi
 }
-asegurar_texto MINIO_SERVER_URL "https://storage.${DOMINIO_VAL}"
-asegurar_texto MINIO_BROWSER_REDIRECT_URL "https://storage-console.${DOMINIO_VAL}"
-asegurar_texto MINIO_PUBLIC_ENDPOINT "storage.${DOMINIO_VAL}"
-asegurar_texto MINIO_PUBLIC_SECURE "true"
+asegurar_url_publica MINIO_SERVER_URL "https://storage.${DOMINIO_VAL}"
+asegurar_url_publica MINIO_BROWSER_REDIRECT_URL "https://storage-console.${DOMINIO_VAL}"
+asegurar_url_publica MINIO_PUBLIC_ENDPOINT "storage.${DOMINIO_VAL}"
+if ! grep -qE '^MINIO_PUBLIC_SECURE=' "$ENV_FILE"; then
+  printf '\nMINIO_PUBLIC_SECURE=true\n' >> "$ENV_FILE"
+fi
 
 # activamos el profile 'mail' si SMTP_HOST tiene valor o se pidio explicitamente
 SMTP_HOST_VAL=$(grep -E '^SMTP_HOST=' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)
