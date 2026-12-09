@@ -23,7 +23,7 @@ services:
     container_name: vozlab-frontend
     restart: unless-stopped
     ports:
-      - "4200:80"
+      - "4200:4200"
     depends_on:
       backend:
         condition: service_started
@@ -40,8 +40,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
-      MINIO_SERVER_URL: ${MINIO_SERVER_URL:-https://storage.localhost}
-      MINIO_BROWSER_REDIRECT_URL: ${MINIO_BROWSER_REDIRECT_URL:-https://storage-console.localhost}
+      MINIO_SERVER_URL: https://storage.${DOMINIO:-localhost}
+      MINIO_BROWSER_REDIRECT_URL: https://storage-console.${DOMINIO:-localhost}
     volumes:
       - minio_data:/data
     networks: [vozlab]
@@ -61,7 +61,6 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_INTERNAL_ENDPOINT: minio:9000
-      MINIO_ENDPOINT: minio:9000
       MINIO_SECURE: "false"
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-storage.${DOMINIO:-localhost}}
       MINIO_PUBLIC_SECURE: ${MINIO_PUBLIC_SECURE:-true}
@@ -79,10 +78,8 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4200}
       HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
-      mongo:
-        condition: service_healthy
-      minio:
-        condition: service_started
+      - mongo
+      - minio
     volumes:
       - kokoro_cache:/root/.cache/huggingface
     networks: [vozlab]
@@ -134,7 +131,6 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_INTERNAL_ENDPOINT: minio:9000
-      MINIO_ENDPOINT: minio:9000
       MINIO_SECURE: "false"
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-storage.${DOMINIO:-localhost}}
       MINIO_PUBLIC_SECURE: ${MINIO_PUBLIC_SECURE:-true}
@@ -143,10 +139,8 @@ services:
       WORKER_POLL_MS: "100"
       HF_TOKEN: ${HF_TOKEN:-}
     depends_on:
-      mongo:
-        condition: service_healthy
-      minio:
-        condition: service_started
+      - mongo
+      - minio
     volumes:
       - kokoro_cache:/root/.cache/huggingface
     networks: [vozlab]
@@ -164,7 +158,6 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_INTERNAL_ENDPOINT: minio:9000
-      MINIO_ENDPOINT: minio:9000
       MINIO_SECURE: "false"
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-storage.${DOMINIO:-localhost}}
       MINIO_PUBLIC_SECURE: ${MINIO_PUBLIC_SECURE:-true}
@@ -194,7 +187,6 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
       MINIO_INTERNAL_ENDPOINT: minio:9000
-      MINIO_ENDPOINT: minio:9000
       MINIO_SECURE: "false"
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-storage.${DOMINIO:-localhost}}
       MINIO_PUBLIC_SECURE: ${MINIO_PUBLIC_SECURE:-true}
