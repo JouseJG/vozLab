@@ -57,11 +57,11 @@ services:
     environment:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
-      MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
-      MINIO_SECURE: "false"
+      MINIO_ENDPOINT: storage.${DOMINIO:-minio:9000}
+      MINIO_SECURE: "true"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       SESSION_TTL_SECONDS: "28800"
@@ -125,11 +125,11 @@ services:
     environment:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
-      MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
-      MINIO_SECURE: "false"
+      MINIO_ENDPOINT: storage.${DOMINIO:-minio:9000}
+      MINIO_SECURE: "true"
       WORKER_STALE_SECONDS: "600"
       WORKER_MAX_RETRIES: "2"
       WORKER_POLL_MS: "100"
@@ -150,11 +150,11 @@ services:
     environment:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
-      MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
-      MINIO_SECURE: "false"
+      MINIO_ENDPOINT: storage.${DOMINIO:-minio:9000}
+      MINIO_SECURE: "true"
       WORKER_STALE_SECONDS: "1800"
       WORKER_MAX_RETRIES: "2"
       WORKER_POLL_MS: "100"
@@ -177,11 +177,11 @@ services:
     environment:
       MONGO_URI: mongodb://admin:${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}@mongo:27017/admin
       MONGO_DB: vozlab
-      MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       MINIO_BUCKET: vozlab
-      MINIO_SECURE: "false"
+      MINIO_ENDPOINT: storage.${DOMINIO:-minio:9000}
+      MINIO_SECURE: "true"
       WORKER_STALE_SECONDS: "21600"
       WORKER_MAX_RETRIES: "0"
       WORKER_POLL_MS: "1000"
