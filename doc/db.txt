@@ -8,6 +8,7 @@ Table models{
   name varchar
   model_type type 
   model_propietary uuid
+  status varchar
 
   file_tts_url varchar
   file_vc_model_url varchar
@@ -15,10 +16,12 @@ Table models{
   file_vc_train_index_url varchar
 
   is_public bool
-  status varchar
+  is_kokoro bool
+  
+  lang varchar
 
-  job_start_time data
-  job_end_time data
+  job_start_time timestamp
+  job_end_time timestamp
 }
 
 Table users{
@@ -26,11 +29,10 @@ Table users{
   email varchar [not null, unique]
   name varchar [not null]
   is_admin bool [not null]
+  is_active bool [not null]
   created_at timestamp [not null]
   updated_at timestamp [not null]
   passwordHash hash
-  passwordSalt hash
-
 }
 
 Table infers{
@@ -44,9 +46,8 @@ Table infers{
   text varchar
   options json
   worker_id varchar
-  job_retries int
-  job_start_time data
-  job_end_time data
+  job_start_time timestamp
+  job_end_time timestamp
 }
 
 // Cola FIFO sobre infers (status: pending -> processing -> completed|error)
@@ -62,6 +63,8 @@ Table masks{
 Table api_keys{
   key hex_20b [pk]
   user_id uuid
+  name varchar
+  created_at timestamp
 }
 
 Table log_requests {
@@ -69,9 +72,35 @@ Table log_requests {
   user_id uuid
   method varchar
   endpoint varchar
-  request_data data
+  request_data timestamp
   http_code int
   response_time int
+  created_at timestamp
+}
+
+Table access_requests {
+  request_id uuid [pk]
+  users_id uuid
+  email varchar
+  name varchar
+  message varchar
+  status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table trains {
+  trains_id uuid [pk]
+  infer_type varchar
+  train_propietary uuid
+  name varchar
+  status varchar
+  dataset_urls varchar
+  file_url  varchar
+  is_public bool
+  options json
+  job_start_time timestamp
+  job_end_time timestamp
 }
 
 //masks ref
@@ -84,3 +113,4 @@ Ref: api_keys.user_id > users.users_id
 Ref: log_requests.user_id > users.users_id
 Ref: infers.infer_propietary > users.users_id
 Ref: models.model_propietary > users.users_id
+Ref: access_requests.users_id ?-? users.users_id
