@@ -15,6 +15,7 @@ MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
 MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY", "minioadmin")
 MINIO_SECURE = os.getenv("MINIO_SECURE", "false").lower() == "true"
 MINIO_BUCKET = os.getenv("MINIO_BUCKET", "vozlab")
+MINIO_REGION = os.getenv("MINIO_REGION", "us-east-1")
 
 # Endpoint público usado por los clientes para descargar archivos presigned.
 # Puede contener un nombre de host o una URL completa (https://storage.example.com).
@@ -49,6 +50,7 @@ class MinioManager:
             access_key=MINIO_ACCESS_KEY,
             secret_key=MINIO_SECRET_KEY,
             secure=MINIO_SECURE,
+            region=MINIO_REGION,
         )
 
         public_endpoint, public_secure = _endpoint_host(MINIO_PUBLIC_ENDPOINT)
@@ -57,6 +59,7 @@ class MinioManager:
             access_key=MINIO_ACCESS_KEY,
             secret_key=MINIO_SECRET_KEY,
             secure=public_secure if public_endpoint else MINIO_SECURE,
+            region=MINIO_REGION,
         )
 
         # Los contenedores pueden arrancar antes que MinIO. Esperamos y creamos el bucket.
