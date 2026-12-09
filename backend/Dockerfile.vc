@@ -8,7 +8,7 @@ RUN apt-get update \
        espeak-ng libsndfile1 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
   
-RUN python -m pip install --no-cache-dir "pip==24.0" \
+RUN python -m pip install --no-cache-dir "pip<24.1" \
     && python -m pip install --no-cache-dir huggingface-hub \
     && python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='jouseJG/RVC-Core', repo_type='model', local_dir='/app/RVC-Core')"
 
