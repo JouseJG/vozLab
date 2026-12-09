@@ -7,7 +7,7 @@ RUN apt-get update \
        ca-certificates curl git build-essential \
        espeak-ng libsndfile1 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
-  
+
 RUN python -m pip install --no-cache-dir "pip<24.1" \
     && python -m pip install --no-cache-dir huggingface-hub \
     && python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='jouseJG/RVC-Core', repo_type='model', local_dir='/app/RVC-Core')"
@@ -16,7 +16,12 @@ COPY workers/ workers/
 COPY endpoints/utils/ endpoints/utils/
 COPY requirements.txt requirements.txt
 
-RUN pip install --no-cache-dir -r RVC-Core/assets/requirements.txt \
-    && pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir -r RVC-Core/assets/requirements.txt \
+    && python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip install --no-cache-dir --force-reinstall --no-deps \
+       torch==2.1.1 torchvision==0.16.1 torchaudio==2.1.1 \
+       --index-url https://download.pytorch.org/whl/cpu
+
+RUN python -c "import torch; print('Torch:', torch.__version__, '| CUDA:', torch.version.cuda)"
 
 CMD ["python", "-m", "workers.vc_worker"]
