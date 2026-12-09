@@ -14,3 +14,4 @@ slowapi
 ordered-set
 pypinyin
 cn2an
+jieba
